@@ -592,8 +592,9 @@ CC.validasiBranding = function (b) {
   if (b.teks) Object.keys(b.teks).forEach(function (k) { b.teks[k] = bersih(b.teks[k]); });
   b.ukuran_dasar = Math.min(16, Math.max(13, Number(b.ukuran_dasar || 14)));
   if (['kecil', 'sedang', 'besar'].indexOf(b.radius) === -1) b.radius = 'besar';
-  if (['nyaman', 'ringkas'].indexOf(b.kepadatan) === -1) b.kepadatan = 'nyaman';
-  if (['normal', 'dikurangi', 'mati'].indexOf(b.animasi) === -1) b.animasi = 'normal';
+  if (['nyaman', 'padat'].indexOf(b.kepadatan) === -1) b.kepadatan = 'nyaman';
+  if (['normal', 'kurang', 'mati'].indexOf(b.animasi) === -1) b.animasi = 'normal';
+  if (['clinical', 'glass'].indexOf(b.gaya_ui) === -1) b.gaya_ui = 'clinical';
   return b;
 };
 /* Normalisasi + validasi pengaturan halaman masuk. ketat=true saat disimpan (galat bila alamat gambar tidak sah). */

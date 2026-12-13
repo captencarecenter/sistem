@@ -153,7 +153,7 @@
   /* ===================== PANEL KIRI (dipakai juga untuk pratinjau di Pengaturan) ===================== */
   function htmlPanelKiri() {
     return '<div class="lg-slide" data-lg-slide aria-hidden="true"></div><div class="lg-lapis" aria-hidden="true"></div>' +
-      '<div class="baris celah-12 lg-merek"><span class="sb-logo"><img src="assets/logo.svg" alt="" data-logo></span><div class="sb-brand"><b data-brand>Capten Care</b><span data-tagline>Integrated Management System</span></div></div>' +
+      '<div class="baris celah-12 lg-merek"><img class="merek-lockup" src="assets/logo.svg" alt="Capten Care"><span class="sb-logo"><img src="assets/logo-ikon.svg" alt="" data-logo></span><div class="sb-brand"><b data-brand>Capten Care</b><span data-tagline>Integrated Management System</span></div></div>' +
       '<div class="lg-panggung"><div class="lg-tumpuk"><div class="lg-kartu-wadah" data-lg-wadah></div></div></div>' +
       '<div class="lg-bawah"><div class="lg-ket" data-lg-ket></div><div class="lg-kaki"><span>' + ic('clipboard-check') + 'Laporan A–H terstandar</span><span>' + ic('shield-check') + 'Izin berbasis peran</span><span>' + ic('qr-code') + 'Dokumen ber-QR</span></div></div>';
   }
@@ -164,7 +164,15 @@
     pasang(cfg);
     return { perbarui: pasang, hancur: function () { bagian.forEach(function (b) { b.hancur(); }); } };
   }
-  A.Masuk = { Panel: Panel, htmlPanelKiri: htmlPanelKiri, grafikTren: grafikTren, angkaTren: angkaTren };
+  /* v2.2: logo bawaan = lockup emblem + wordmark (assets/logo.svg). Bila Admin mengunggah logo, tampil ikon persegi + nama brand. */
+  function merek(wadah, b) {
+    b = b || {};
+    if (b.logo_url) qsa('[data-logo]', wadah).forEach(function (i) { i.src = b.logo_url; });
+    qsa('.lg-merek, .lg-merek-hp', wadah).forEach(function (m) { m.classList.toggle('kustom', !!b.logo_url); });
+    qsa('[data-brand]', wadah).forEach(function (nb) { nb.textContent = b.nama_brand || 'Capten Care'; });
+    if (b.tagline) qsa('[data-tagline]', wadah).forEach(function (nb) { nb.textContent = b.tagline; });
+  }
+  A.Masuk = { Panel: Panel, htmlPanelKiri: htmlPanelKiri, grafikTren: grafikTren, angkaTren: angkaTren, merek: merek };
 
   /* ===================== RUTE: MASUK ===================== */
   R.daftar('masuk', {
@@ -172,7 +180,7 @@
     render: function (wadah) {
       var demo = A.API.mode === 'demo';
       wadah.innerHTML = '<div class="masuk-hal"><section class="masuk-kiri v2" data-lg-kiri>' + htmlPanelKiri() + '</section>' +
-        '<section class="masuk-kanan"><div class="masuk-kartu masuk v2"><div class="lg-merek-hp"><span class="sb-logo" style="background:var(--gelap)"><img src="assets/logo.svg" alt="" data-logo></span><div><b style="font:700 15px var(--f-judul)" data-brand>Capten Care</b><div class="kecil redup">Integrated Management System</div></div></div>' +
+        '<section class="masuk-kanan"><div class="masuk-kartu masuk v2"><div class="lg-merek-hp"><img class="merek-lockup" src="assets/logo.svg" alt="Capten Care"><span class="sb-logo" style="background:var(--gelap)"><img src="assets/logo-ikon.svg" alt="" data-logo></span><div><b style="font:700 15px var(--f-judul)" data-brand>Capten Care</b><div class="kecil redup">Integrated Management System</div></div></div>' +
         '<span class="label-mikro">Masuk ke akun</span><h1 class="mt-4">Portal Operasional Terpadu</h1><p class="mikro">Masukkan kredensial Anda untuk mengakses sistem rekam medis &amp; penugasan.</p>' +
         '<form class="mt-24" data-form-masuk novalidate><div class="form"><div class="fld" data-k="username"><label for="m-user">Username</label><div class="inp-ikon">' + ic('user-round') + '<input class="inp" id="m-user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Nama pengguna dari Admin" required></div><span class="galat"></span></div>' +
         '<div class="fld" data-k="pin"><label for="m-pin">PIN / Kata sandi</label><div class="inp-ikon">' + ic('lock-keyhole') + '<input class="inp" id="m-pin" name="pin" type="password" autocomplete="current-password" placeholder="••••••" required><button type="button" class="btn ikon hantu mini" data-lihat style="position:absolute;right:8px;top:50%;transform:translateY(-50%)" aria-label="Tampilkan PIN">' + ic('eye', 'k') + '</button></div><span class="galat"></span></div></div>' +
@@ -190,10 +198,7 @@
         try { localStorage.setItem(KUNCI_CACHE, JSON.stringify({ login: d.login })); } catch (x) { }
       }).catch(function () { });
       Q('publik.tema', {}).then(function (t) {
-        var b = (t && t.branding) || {}; A.Tema.terapkan(b);
-        if (b.logo_url) qsa('[data-logo]', wadah).forEach(function (i) { i.src = b.logo_url; });
-        qsa('[data-brand]', wadah).forEach(function (nb) { nb.textContent = b.nama_brand || 'Capten Care'; });
-        if (b.tagline) qsa('[data-tagline]', wadah).forEach(function (nb) { nb.textContent = b.tagline; });
+        var b = (t && t.branding) || {}; A.Tema.terapkan(b); merek(wadah, b);
       }).catch(function () { });
       var form = qs('[data-form-masuk]', wadah), galat = qs('[data-pesan-galat]', wadah), tombol = qs('[data-masuk]', wadah);
       UI.pasangForm(form);

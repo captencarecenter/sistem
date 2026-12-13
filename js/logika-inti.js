@@ -244,7 +244,7 @@ CC.BAWAAN = Object.assign(CC.BAWAAN || {}, {
     tagline: 'Integrated System', footer: '© PT. Nusantara Insan Sakti', logo_url: '', logo_gelap_url: '', gambar_login_url: '', favicon_url: '',
     preset: 'cyan', warna: { merek: '#00C2FF', gelap: '#0B132B', aksen: '#0284C7', latar: '#F8FAFC', kartu: '#FFFFFF' },
     font_judul: 'Plus Jakarta Sans', font_isi: 'Inter', ukuran_dasar: 14, radius: 'besar', kepadatan: 'nyaman', animasi: 'normal', kpi_utama: 'gelap',
-    teks: {}, menu_sembunyi: {}
+    gaya_ui: 'clinical', teks: {}, menu_sembunyi: {}
   },
   notif: {
     wa_aktif: false, email_aktif: false, batch: 20, jeda: '5', deteksi_otomatis: true, nama_pengirim: 'Capten Care', penyedia: [{ id: 'fonnte', nama: 'Fonnte', jenis: 'WA', url: 'https://api.fonnte.com', aktif: true, prioritas: 1 }],

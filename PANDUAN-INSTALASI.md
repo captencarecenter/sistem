@@ -1,4 +1,13 @@
-# Panduan Instalasi — Capten Care Integrated Management System v2.1.0
+# Panduan Instalasi — Capten Care Integrated Management System v2.2.0
+
+> **v2.2.0 (12 Desember 2026)** — frontend **v2.2.0**, server **v1.2.0**.
+>
+> - **Logo resmi Capten Care** (emblem C-palang + tulisan CAPTEN CARE, cyan) menjadi bawaan di seluruh sistem: sidebar, layar pemuat, halaman masuk, halaman publik, favicon, ikon instal HP (latar putih), kop surat PDF, dan invoice.
+> - **Mode tampilan baru "Glassmorphism Bento"** yang bisa dipilih Admin di Pengaturan → Tampilan & branding. Bawaan tetap **Clinical Precision**.
+> - **Baris tab** (Pengaturan dan halaman lain) punya panah geser kiri/kanan, tepi memudar, dan tab aktif otomatis digeser ke tengah.
+> - **Pratinjau** Halaman masuk, Tampilan & branding, dan editor template dokumen tampil utuh (diperkecil, tidak terpotong) dan berubah seketika saat mengetik. Ada tombol **Perbesar**.
+> - Perbaikan validasi: pilihan **Kepadatan: Padat** dan **Animasi: Dikurangi** sekarang benar-benar tersimpan (sebelumnya selalu kembali ke bawaan).
+> - Backend berubah di 4 berkas: `Kode.gs`, `Logika_Inti.gs`, `Logika_Bisnis.gs`, `Logika_Dokumen.gs`. Cara memperbarui ada di bagian "Memperbarui dari v2.1.1 ke v2.2.0".
 
 PT. Nusantara Insan Sakti · Homecare & Home Visit
 
@@ -88,6 +97,8 @@ Lihat di **Project Settings → Script Properties**. Siapa pun yang bisa **menge
 ---
 
 ## 2. Sambungkan frontend ke backend
+
+> **Paket frontend v2.2.0 sengaja tidak berisi `js/config.js`**, supaya isinya bisa langsung ditimpa ke folder repository tanpa menghapus alamat server Anda. Untuk **pasang baru**, buat berkas `js/config.js` di folder frontend lalu isi dengan contoh di bawah.
 
 Buka `js/config.js` di folder frontend dan ubah tiga baris:
 
@@ -221,6 +232,8 @@ Data pasien, perawat, kasus, SO, invoice, pembayaran, dan laporan tidak dapat di
 
 `setupAppEnvironment()` memasang 5 pemicu: `pemicuAntrean` (tiap 1 menit, mengirim WA/email dan menjaga cache tetap hangat), `pemicuPengingat` (15 menit), `pemicuSla` (1 jam), `pemicuHarian` (06.00), `pemicuBackup` (Minggu 02.00). Akun Gmail biasa punya kuota waktu pemicu ±90 menit/hari; bila mendekati batas, jalankan `matikanKeepWarm()` (antrean tetap diproses, hanya pemanasan cache yang berhenti). `nyalakanKeepWarm()` untuk menyalakan lagi. `cekPerforma()` menampilkan status sistem di log.
 
+Pemicu dipasang satu per satu. Bila layanan Google menolak sesaat, setiap pemicu dicoba ulang otomatis hingga 4 kali dengan jeda 2,5, 5, dan 7,5 detik. Pemicu yang sudah aktif dilewati, dan pemicu ganda dari versi lama dirapikan. Bila log masih menulis "pemicu belum terpasang", tunggu 2–5 menit lalu jalankan `pasangTrigger()` dari editor. Hanya pemicu yang belum ada yang dipasang, tidak ada yang dobel. Periksa hasilnya di menu **Pemicu** (ikon jam) di editor Apps Script: harus ada tepat 5 pemicu (v2.1.1).
+
 ---
 
 ## 9. Memperbarui ke versi berikutnya
@@ -236,6 +249,7 @@ Data pasien, perawat, kasus, SO, invoice, pembayaran, dan laporan tidak dapat di
 | --- | --- |
 | Chip merah "TERPUTUS" di bilah atas | URL `/exec` salah atau deployment belum "Anyone". Buka URL `/exec` langsung di peramban untuk mengecek |
 | "Server belum disiapkan" | `setupAppEnvironment()` belum dijalankan |
+| "Maaf, ada kesalahan server. Tunggu sebentar dan coba lagi." saat menjalankan `setupAppEnvironment()` atau `pasangTrigger()` | Gangguan sesaat di layanan pemicu Google. Sejak v2.1.1 pemasangan dicoba ulang otomatis. Bila log masih menyebut pemicu belum terpasang, tunggu 2–5 menit lalu jalankan `pasangTrigger()` lagi (pemicu tidak dobel). Pastikan menu **Pemicu** berisi tepat 5 pemicu |
 | Login berhasil tapi data lama tidak berubah setelah update backend | Deploy versi baru lewat **Manage deployments**, lalu jalankan `bersihkanCache()` |
 | QR dokumen membuka alamat salah | Pengaturan → Tampilan → Alamat aplikasi → Pakai alamat halaman ini → Simpan |
 | WA tidak terkirim | Cek Status perangkat Fonnte (`connect`), saklar WA aktif, dan kanal WA di matriks kejadian; lihat tab **Antrean & riwayat** → kolom respons penyedia |
@@ -245,6 +259,9 @@ Data pasien, perawat, kasus, SO, invoice, pembayaran, dan laporan tidak dapat di
 | Foto profil gagal disimpan, atau hilang setelah halaman dimuat ulang | Backend belum v2.1, atau `migrasiSkema()` belum dijalankan sehingga kolom `foto_url` di tab Users belum ada |
 | Gambar slideshow atau logo tidak muncul | Gambar harus diunggah lewat Pengaturan (tersimpan di folder Drive `Aset_Brand`). Berkas yang dipindah keluar dari folder itu tidak dilayani demi keamanan; unggah ulang |
 | Favicon di tab sudah berganti, tapi ikon di layar HP belum | Ikon instal (PWA) diambil dari berkas di repositori, bukan dari Pengaturan (bagian 12.2) |
+| Logo lama (kotak gelap) masih tampil setelah update | Tekan Ctrl+Shift+R. Bila masih, pastikan `assets/logo.svg`, `assets/logo-ikon.svg`, dan `assets/icons/` dari paket v2.2.0 ikut ter-push |
+| Kop surat/invoice masih logo lama | Backend belum v1.2.0: tempel ulang `Logika_Dokumen.gs`, lalu Deploy versi baru |
+| Mode Glass terasa berat di HP/komputer lama | Pilih **Clinical Precision** di Pengaturan → Tampilan & branding → Simpan tampilan |
 
 ---
 
@@ -298,6 +315,8 @@ Panduan gambar:
 | Batas | SVG maks. ±100 KB; tanpa skrip (SVG berisi skrip ditolak) | sama |
 | Dipakai di | Sidebar, halaman masuk, halaman publik (lowongan & verifikasi), kop surat PDF, invoice | Tab peramban |
 
+Tanpa unggahan, aplikasi memakai **logo resmi Capten Care**: emblem C-palang di sidebar, layar pemuat, dan tab; logo lengkap (emblem + tulisan CAPTEN CARE) di halaman masuk, halaman publik, kop surat, dan invoice. Bila Anda mengunggah logo sendiri, halaman masuk dan halaman publik kembali menampilkan logo persegi + nama brand.
+
 Gambar disimpan di folder Drive `Aset_Brand` dan disajikan oleh server; tidak perlu membagikan folder itu ke publik.
 
 ### 12.2 Berkas di repositori (ikon instal HP & tampilan awal)
@@ -309,13 +328,16 @@ Beberapa ikon dibaca peramban **sebelum** aplikasi memuat pengaturan, jadi tetap
 | `assets/icons/favicon.svg` | SVG persegi | Favicon sekejap sebelum pengaturan termuat, dan bookmark |
 | `assets/icons/icon-192.png`, `icon-512.png` | 192×192 dan 512×512 px PNG | Ikon saat aplikasi diinstal ke layar HP / desktop (PWA) |
 | `assets/icons/maskable-192.png`, `maskable-512.png` | 192×192 dan 512×512 px PNG, latar penuh (tidak transparan), logo di 80% bagian tengah | Ikon PWA di Android yang dipotong bulat/kotak membulat |
-| `assets/logo.svg` | SVG persegi | Logo cadangan bila logo dari Pengaturan belum termuat |
+| `assets/logo.svg` | SVG mendatar (emblem + tulisan) | Logo lengkap di halaman masuk & halaman publik |
+| `assets/logo-ikon.svg` | SVG persegi (emblem saja) | Sidebar, layar pemuat, logo cadangan bila logo dari Pengaturan belum termuat |
+
+Bawaan v2.2.0: favicon & `logo-ikon.svg` = emblem cyan berlatar transparan; `icon-*.png` & `maskable-*.png` = emblem cyan di atas **latar putih** (iPhone mengubah latar transparan menjadi hitam, jadi ikon HP wajib berlatar padat). Logo di kop surat & invoice tertanam di `Logika_Dokumen.gs` sebagai PNG, karena konverter PDF Google tidak andal menampilkan SVG.
 
 Langkah:
 
 1. Siapkan berkas pengganti dengan **nama dan format yang sama** (SVG tetap SVG, PNG tetap PNG). Jika favicon Anda hanya ada dalam PNG, simpan sebagai `assets/icons/favicon.png` lalu ubah baris favicon di `index.html` menjadi `<link rel="icon" href="assets/icons/favicon.png" type="image/png">`.
 2. Timpa berkas lama di folder repository.
-3. Naikkan versi: `?v=2.1.0` di `index.html` (misalnya menjadi `?v=2.1.1`) dan `VERSI` di `sw.js` (misalnya `cc-2.1.1`).
+3. Naikkan versi: `?v=2.2.0` di `index.html` (misalnya menjadi `?v=2.2.1`), `VERSI` di `sw.js` (misalnya `cc-2.2.1`), dan `VERSI` di `js/core.js`.
 4. `git add . && git commit -m "Ganti ikon" && git push`, lalu tekan Ctrl+Shift+R.
 5. Ikon PWA yang sudah terpasang di HP baru berganti setelah aplikasi dihapus dari layar utama lalu dipasang ulang (perilaku Android/iOS).
 6. Opsional: ubah `name`, `short_name`, dan `theme_color` di `manifest.webmanifest` bila nama atau warna brand berubah.
@@ -347,6 +369,23 @@ Panduan foto (juga tersedia di layar, tautan **Panduan foto profil**):
 
 ---
 
+## 14. Mode tampilan & baris tab (v2.2)
+
+**Memilih mode.** Admin membuka **Pengaturan → Tampilan & branding**. Kartu paling atas, **Mode arsitektur tampilan**, berisi dua pilihan:
+
+| Mode | Ciri | Cocok untuk |
+| --- | --- | --- |
+| **Clinical Precision** (bawaan) | Sidebar gelap, kanvas terang, padat & tegas | Pemakaian harian yang padat data, perangkat lama |
+| **Glassmorphism Bento** | Latar ambient biru-cyan, sidebar & panel utama mengambang berbahan kaca buram, kartu bento dengan ikon bulat berwarna, kartu akun dengan status Online & tombol Keluar cepat, navigasi bawah HP melayang | Tampilan modern untuk presentasi & manajemen |
+
+Klik salah satu → seluruh aplikasi langsung berubah sebagai pratinjau, termasuk mini aplikasi di kolom kanan. Klik **Simpan tampilan** agar berlaku untuk semua pengguna. Bila Anda pindah menu tanpa menyimpan, tampilan kembali ke versi tersimpan. Pilihan terakhir disimpan di peramban (`cc_gaya_ui`), sehingga saat aplikasi dibuka lagi tidak ada kedipan dari mode lama.
+
+Semua isian di Tampilan & branding (preset warna, pemilih warna, kode hex, font, ukuran, sudut, kepadatan, animasi, nama brand, tagline, nama aplikasi, footer) langsung terlihat di sidebar, judul tab, footer, dan pratinjau sebelum disimpan.
+
+**Baris tab.** Bila tab lebih panjang dari layar, muncul tombol panah bulat di kiri/kanan dan tepi yang memudar. Tab bisa digeser dengan panah, roda mouse, trackpad, atau usap di HP. Tab aktif otomatis digeser ke tengah, dan garis (Clinical) atau pill (Glass) aktif meluncur ke tab yang dipilih.
+
+**Pratinjau.** Pratinjau Halaman masuk dirender pada ukuran panel desktop lalu diperkecil, sehingga logo, kartu, 4 tanda vital, linimasa, progres, kontrol, keterangan slide, dan 3 lencana bawah tampil utuh. Tombol **Perbesar** membukanya di jendela besar. Pratinjau editor template dokumen dirender selebar kertas A4 lalu diperkecil; tombol **Ukuran asli** menampilkan 100% dengan gulir mendatar.
+
 ## Memperbarui dari v1.0.0 ke v2.0.0
 
 v2.0 hanya mengubah tampilan (frontend). **Backend Apps Script tidak perlu diubah** — tidak ada `.gs` baru, tidak perlu `migrasiSkema()` maupun deployment baru.
@@ -368,7 +407,31 @@ v2.1 **mengubah backend**. Perbarui backend dulu, baru frontend.
 
 Folder Drive `Foto_Profil` dibuat otomatis saat foto pertama diunggah. Tidak ada Script Properties baru.
 
-## 14. Hasil uji sebelum serah terima
+## Memperbarui dari v2.1.0 ke v2.1.1
+
+v2.1.1 hanya mengubah **satu berkas backend**. Frontend, data, dan Script Properties tidak berubah.
+
+1. Di editor Apps Script, buka `Kode.gs`, hapus seluruh isinya, lalu tempel isi `Kode.gs` dari paket v2.1.1. Klik **Save**.
+2. Pilih fungsi `pasangTrigger` di bilah atas, lalu klik **Run**. Log harus berakhir dengan "✅ 5 pemicu terjadwal aktif". Pemicu yang sudah ada tidak dibuat ganda.
+3. **Deploy → Manage deployments → ✏️ Edit → Version: New version → Deploy.** Jangan membuat *New deployment*.
+4. Frontend **tidak perlu** diubah. Untuk memastikan, klik chip status koneksi di bilah atas aplikasi. Bagian **Versi** harus tertulis "Aplikasi v2.1.0 · server v1.1.1".
+
+Jika Anda masih di v2.0.0, ikuti bagian "Memperbarui dari v2.0.0 ke v2.1.0" memakai berkas dari paket ini. `Kode.gs` di paket ini sudah versi terbaru (server 1.2.0).
+
+## Memperbarui dari v2.1.1 ke v2.2.0
+
+Data, sheet, dan Script Properties **tidak berubah**; tidak perlu `migrasiSkema()`. Isian baru `gaya_ui` di pengaturan branding terisi otomatis dengan bawaan `clinical`.
+
+1. **Backend dulu.** Di editor Apps Script, timpa seluruh isi **4 berkas** dengan versi v2.2.0: `Kode.gs`, `Logika_Inti.gs`, `Logika_Bisnis.gs`, `Logika_Dokumen.gs`. Klik **Save**.
+2. **Deploy → Manage deployments → ✏️ Edit → Version: New version → Deploy.** Jangan membuat *New deployment*, karena URL `/exec` akan berubah.
+3. **Frontend.** Ekstrak `capten-care-frontend-v2.2.0.zip` lalu salin seluruh isinya ke folder repository (boleh menimpa semua; paket ini tidak berisi `js/config.js`, jadi alamat server Anda aman).
+4. `git add .` → `git commit -m "v2.2.0"` → `git push`. Tunggu GitHub Pages/Vercel selesai (±1 menit).
+5. Buka aplikasi, tekan **Ctrl+Shift+R**. Kaki halaman harus tertulis **v2.2.0**; klik chip status koneksi di bilah atas → "Aplikasi v2.2.0 · server v1.2.0".
+6. Ikon aplikasi yang sudah terpasang di layar HP baru berganti ke logo baru setelah aplikasi dihapus dari layar utama lalu dipasang ulang (perilaku Android/iOS).
+
+Frontend v2.2.0 tetap bisa berjalan dengan backend v1.1.1 (pilihan mode tetap tersimpan), tetapi perbaikan validasi Padat/Dikurangi dan logo baru di kop surat & invoice baru berlaku setelah backend v1.2.0 dipasang.
+
+## 15. Hasil uji sebelum serah terima
 
 - **Logika bisnis (Node):** seluruh aksi API lulus, termasuk RBAC, modul aktif/nonaktif, penggajian, invoice, impor dry-run.
 - **Simulator Apps Script:** 55 eksekusi (setup, data demo, login semua peran, baca/tulis, TTD dokumen, verifikasi publik, antrean WA, pemicu) — lulus; token tidak pernah bocor ke respons maupun ke Sheets; tidak ada kunci (lock) yang tertinggal.
@@ -396,3 +459,24 @@ Folder Drive `Foto_Profil` dibuat otomatis saat foto pertama diunggah. Tidak ada
   - Logo & favicon: panduan tampil; favicon berganti saat pratinjau; pratinjau warna yang belum disimpan dibatalkan saat pindah halaman; logo sidebar dan halaman masuk berganti setelah simpan; favicon bertahan setelah dimuat ulang.
   - Foto profil: unggah dari Profil Saya, avatar profil dan sidebar berfoto, tombol berganti jadi Ganti foto + Hapus, foto tampil bagi Admin di Direktori Perawat dan Akun & peran, Admin menghapus foto dengan alasan.
 - Berkas `.gs` hasil sinkron identik dengan `js/logika-*.js` dan lolos cek sintaks.
+
+**Uji v2.1.1 (simulator Apps Script, 30 November 2026):**
+
+- Pemasangan pemicu diuji dalam 5 skenario, semuanya lulus:
+  - proyek kosong: 5 pemicu terpasang;
+  - pemicu gagal 2 kali lalu berhasil: dicoba ulang dengan jeda 2,5 dan 5 detik, 5 pemicu terpasang;
+  - pemicu gagal terus: 4 pemicu lain tetap terpasang, dan log meminta `pasangTrigger()` dijalankan lagi;
+  - dijalankan ulang: hanya pemicu yang kurang yang dipasang;
+  - pemicu ganda dari versi lama: dirapikan menjadi tepat 5.
+- `setupAppEnvironment()` di simulator memasang tepat 5 pemicu. Menjalankan `pasangTrigger()` sekali lagi tidak menambah pemicu.
+- Masuk, boot, `publik.login`, unggah foto profil, dan peta foto staf di boot tetap lulus. Versi server yang tampil 1.1.1.
+- Semua berkas `.gs` lolos cek sintaks. `Logika_*.gs` tetap identik dengan `js/logika-*.js`.
+
+**Uji v2.2.0 (12 Desember 2026, mode demo Chromium + simulator Apps Script):**
+
+- Sintaks semua `.js` dan `.gs` lolos. `Logika_*.gs` identik byte-per-byte dengan `js/logika-*.js`.
+- Sapuan 47 halaman (semua menu Admin + 13 tab Pengaturan) × 2 mode × 3 ukuran (1440, 1024, 390 px): 0 galat JavaScript.
+- Uji perilaku 12/12 lulus: panah tab muncul sesuai arah gulir; klik panah & roda mouse menggeser; tab aktif di ujung terlihat; indikator selebar tab; ganti tab tanpa kedip kerangka; menu tersorot seketika; ketik di editor Halaman masuk → pratinjau berubah; pratinjau utuh; pilih Glass + ketik tagline → UI nyata berubah; pindah menu tanpa simpan → kembali; mode Glass terpasang sebelum halaman dirender.
+- Simulator Apps Script 11/11 lulus: versi server 1.2.0; `gaya_ui` bawaan `clinical`, tersimpan `glass`, terbawa di `publik.tema`; Padat & Dikurangi tidak lagi direset; nilai tak dikenal dinormalisasi; kop Surat Tugas & invoice memakai logo baru.
+- Logo vektor dijiplak dari PNG resmi: kecocokan bentuk 99,4% (beda hanya di piksel tepi).
+- Belum diuji: konversi PDF di akun Google sungguhan dan perangkat iPhone/Android fisik.

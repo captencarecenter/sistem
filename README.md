@@ -11,7 +11,19 @@ Aplikasi operasional homecare & home visit **PT. Nusantara Insan Sakti**: lapora
 python3 -m http.server 8080     # lalu buka http://localhost:8080
 ```
 
-`js/config.js` bawaan memakai `USE_MOCK: true` (mode demo): seluruh logika berjalan di peramban dengan data contoh. Di halaman masuk, klik **Akses Cepat Mode Demo** lalu pilih peran (form terisi & langsung masuk); ganti peran kapan saja lewat dropdown **Peran** di bilah atas.
+`js/config.js` dengan `USE_MOCK: true` (mode demo; buat dulu berkasnya bila belum ada): seluruh logika berjalan di peramban dengan data contoh. Di halaman masuk, klik **Akses Cepat Mode Demo** lalu pilih peran (form terisi & langsung masuk); ganti peran kapan saja lewat dropdown **Peran** di bilah atas.
+
+## Yang baru di v2.2
+
+Versi ini **mengubah backend** (server 1.2.0): tempel ulang 4 berkas `.gs` (Kode, Logika_Inti, Logika_Bisnis, Logika_Dokumen) lalu deploy versi baru; tidak perlu `migrasiSkema()`. Langkah lengkap ada di PANDUAN-INSTALASI.md bagian "Memperbarui dari v2.1.1 ke v2.2.0".
+
+> Paket frontend v2.2.0 **tidak berisi `js/config.js`**, agar bisa ditimpa ke repository tanpa menghapus alamat server Anda. Untuk pasang baru atau mencoba lokal, buat `js/config.js` (contoh isi di PANDUAN-INSTALASI.md bagian 2).
+
+- **Logo resmi Capten Care** menjadi bawaan di sidebar, layar pemuat, halaman masuk, halaman publik, favicon, ikon instal HP (latar putih), kop surat PDF, dan invoice (`assets/logo.svg`, `assets/logo-ikon.svg`, `assets/icons/`).
+- **Mode tampilan Glassmorphism Bento** (opsional): Admin memilih di **Pengaturan → Tampilan & branding** antara *Clinical Precision* (bawaan) dan *Glassmorphism Bento*; langsung terlihat sebelum disimpan, berlaku untuk semua pengguna setelah disimpan.
+- **Baris tab bergeser:** panah kiri/kanan, tepi memudar, roda mouse/usap, tab aktif otomatis ke tengah, indikator meluncur.
+- **Pratinjau utuh & real-time:** Halaman masuk (diperkecil dari ukuran desktop + tombol Perbesar), mini aplikasi di Tampilan & branding, dan kertas A4 di editor template (pas lebar / ukuran asli).
+- Transisi antar menu lebih cepat (≈200 ms) dan menu tersorot seketika saat diklik. Perbaikan: Kepadatan **Padat** dan Animasi **Dikurangi** kini tersimpan.
 
 ## Yang baru di v2.1
 
