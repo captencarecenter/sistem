@@ -32,7 +32,7 @@ CC.STD = ['id', 'dibuat_pada', 'dibuat_oleh', 'diubah_pada', 'diubah_oleh', 'sta
 CC.SKEMA = (function (T) {
   function k(s) { return s.split(/\s+/).filter(Boolean); }
   var S = {};
-  S[T.USER] = { p: 'USR', d: 3, al: 'user_id', k: k('username pin_hash salt nama role sub_role perawat_id status_akun no_wa email percobaan_gagal terkunci_sampai terakhir_login wajib_ganti_pin rev_sesi foto_url') };
+  S[T.USER] = { p: 'USR', d: 3, al: 'user_id', k: k('username pin_hash salt nama role sub_role perawat_id status_akun no_wa email percobaan_gagal terkunci_sampai terakhir_login wajib_ganti_pin rev_sesi foto_url peran_tambahan') };
   S[T.PHC] = { p: 'PHC', d: 3, al: 'perawat_id', k: k('user_id nama jabatan pendidikan no_str str_berlaku jenis_kelamin tgl_lahir no_wa email domisili wilayah alamat_ktp nik bank_ewallet no_rekening nama_pemilik_rekening status tanggal_mulai akhir_kontrak masa_training_sampai hasil_training kompetensi status_siaga catatan status_wa cek_wa_at') };
   S[T.PHV] = { p: 'PHV', d: 3, al: 'perawat_hv_id', k: k('user_id nama jabatan jenis_kelamin no_wa email alamat_ktp nik bank_ewallet no_rekening nama_pemilik_rekening kompetensi_tindakan status jadwal_kunjungan akhir_kontrak status_wa cek_wa_at') };
   S[T.PASIEN] = { p: 'PSN', d: 4, al: 'pasien_id', k: k('nama_pasien jenis_kelamin tgl_lahir alamat wilayah diagnosa keluhan jenis_layanan paket_id nama_pj relasi_pj nik_pj alamat_pj no_telp_pj no_wa_pj email_pj persetujuan_data status status_klien perawat_id penerima_laporan sumber_lead info_klinis status_wa cek_wa_at') };
@@ -341,11 +341,28 @@ CC.PERAN = {
   ADM: 'Admin / Direksi', PRW: 'Perawat Lapangan', KEP: 'Tim Keperawatan', HV: 'Tim Home Visit', HVK: 'Koordinator Home Visit',
   CS: 'Customer Service', HRD: 'HRD', OPS: 'Operasional', KEU: 'Keuangan', PC: 'Staf Petty Cash'
 };
-CC.peranEfektif = function (u) {
+/* Peran utama dari kolom role + sub_role. 'PC' = nilai lama dari form akun sebelum v2.2.1 (sama dengan PETTY_CASH). */
+CC.peranUtama = function (u) {
   if (!u) return '';
-  if (u.role === 'KEU' && u.sub_role === 'PETTY_CASH') return 'PC';
+  if (u.role === 'KEU' && (u.sub_role === 'PETTY_CASH' || u.sub_role === 'PC')) return 'PC';
   if (u.role === 'HV' && u.sub_role === 'KOORDINATOR') return 'HVK';
   return u.role;
+};
+/* v2.2.1 — Akses tambahan (satu orang memegang beberapa jobdesk). Kolom Users.peran_tambahan berisi kode
+   dipisah koma, mis. "PC". ADM & PRW tidak bisa menjadi peran tambahan, dan akun ADM/PRW tidak diberi tambahan. */
+CC.PERAN_TAMBAHAN = ['KEP', 'HV', 'HVK', 'CS', 'HRD', 'OPS', 'KEU', 'PC'];
+CC.peranTambahan = function (u) {
+  if (!u || u.role === 'ADM' || u.role === 'PRW') return [];
+  var utama = CC.peranUtama(u), dasar = { HVK: 'HV', PC: 'KEU' }, out = [];
+  var isi = Array.isArray(u.peran_tambahan) ? u.peran_tambahan : String(u.peran_tambahan || '').split(/[\s,;]+/);
+  isi.forEach(function (k) { k = String(k || '').trim().toUpperCase(); if (CC.PERAN_TAMBAHAN.indexOf(k) > -1 && k !== utama && (dasar[k] || k) !== u.role && out.indexOf(k) === -1) out.push(k); });
+  return out;
+};
+CC.peranSemua = function (u) { return u ? [CC.peranUtama(u)].concat(CC.peranTambahan(u)) : []; };
+/* Peran yang dipakai untuk permintaan ini: peran utama, atau peran tambahan yang dipilih halaman (CC.handle) */
+CC.peranEfektif = function (u) {
+  if (!u) return '';
+  return u._peran_aktif || CC.peranUtama(u);
 };
 CC.boleh = function (u, roles) {
   if (!roles || roles === '*') return true;
@@ -372,7 +389,8 @@ CC.verifikasiToken = function (token, ctx) {
 /* Referensi foto profil: hanya drive:<id> (server) atau data:image (mode demo). Selain itu diabaikan. */
 CC.refFoto = function (v) { v = String(v || ''); return /^drive:[A-Za-z0-9_-]{10,}$/.test(v) || /^data:image\/(png|jpeg|webp);base64,/.test(v) ? v : ''; };
 CC.profilAman = function (u) {
-  var p = { id: u.id, username: u.username, nama: u.nama, role: u.role, sub_role: u.sub_role, peran: CC.peranEfektif(u), peran_label: CC.PERAN[CC.peranEfektif(u)], perawat_id: u.perawat_id, no_wa: u.no_wa, email: u.email, foto_url: CC.refFoto(u.foto_url), wajib_ganti_pin: u.wajib_ganti_pin === true || u.wajib_ganti_pin === 'TRUE' || u.wajib_ganti_pin === 'YA' };
+  var p = { id: u.id, username: u.username, nama: u.nama, role: u.role, sub_role: u.sub_role, peran: CC.peranUtama(u), peran_label: CC.PERAN[CC.peranUtama(u)], perawat_id: u.perawat_id, no_wa: u.no_wa, email: u.email, foto_url: CC.refFoto(u.foto_url), wajib_ganti_pin: u.wajib_ganti_pin === true || u.wajib_ganti_pin === 'TRUE' || u.wajib_ganti_pin === 'YA' };
+  p.peran_tambahan = CC.peranTambahan(u).map(function (k) { return { kode: k, label: CC.PERAN[k] }; });
   return p;
 };
 
@@ -412,15 +430,25 @@ CC.MENU = [
   { id: 'log', label: 'Log Aktivitas', ikon: 'shield-check', roles: ['ADM'], grup: 'GENERAL' },
   { id: 'bantuan', label: 'Bantuan & SOP', ikon: 'life-buoy', roles: '*', grup: 'GENERAL' }
 ];
+/* v2.2.1: menu = gabungan semua peran akun. Bila akun punya peran tambahan, tiap menu membawa `peran` = peran yang
+   memberi akses (peran utama didahulukan); frontend mengirim peran itu sehingga server menilai permintaan sebagai peran tsb. */
 CC.menuUntuk = function (u) {
-  var e = CC.peranEfektif(u), modul = CC.set('modul') || {}, br = CC.set('branding') || {}, sembunyi = (br.menu_sembunyi || {})[e] || [], teks = br.teks || {};
-  return CC.MENU.filter(function (m) {
-    if (!CC.boleh(u, m.roles)) return false;
-    if (m.modul && !modul[m.modul]) return false;
+  var semua = CC.peranSemua(u), modul = CC.set('modul') || {}, br = CC.set('branding') || {}, teks = br.teks || {};
+  var bolehOleh = function (m, e) {
+    if (!CC.boleh(Object.assign({}, u, { _peran_aktif: e }), m.roles)) return false;
     if (m.modulPerawat && e === 'PRW' && !modul[m.modulPerawat]) return false;
+    var sembunyi = (br.menu_sembunyi || {})[e] || [];
     if (sembunyi.indexOf(m.id) > -1 && m.id !== 'dashboard' && m.id !== 'pengaturan') return false;
     return true;
-  }).map(function (m) { return { id: m.id, label: teks['menu.' + m.id] || m.label, ikon: m.ikon, grup: m.grup || 'MENU', badge: m.badge || '' }; });
+  };
+  return CC.MENU.map(function (m) {
+    if (m.modul && !modul[m.modul]) return null;
+    var oleh = semua.filter(function (e) { return bolehOleh(m, e); });
+    if (!oleh.length) return null;
+    var item = { id: m.id, label: teks['menu.' + m.id] || m.label, ikon: m.ikon, grup: m.grup || 'MENU', badge: m.badge || '' };
+    if (semua.length > 1) item.peran = oleh[0];
+    return item;
+  }).filter(Boolean);
 };
 
 /* ===================== ROUTER AKSI ===================== */
@@ -436,6 +464,8 @@ CC.handle = function (req) {
     if (!a.publik) {
       ctx.user = CC.verifikasiToken(req.token, ctx);
       if (!ctx.user) CC.galat('AUTH_REQUIRED', 'Sesi berakhir. Silakan masuk kembali.');
+      // v2.2.1: halaman dari peran tambahan mengirim req.peran → permintaan dinilai sebagai peran itu (hanya bila memang dimiliki)
+      if (req.peran && CC.peranTambahan(ctx.user).indexOf(String(req.peran)) > -1) ctx.user = Object.assign({}, ctx.user, { _peran_aktif: String(req.peran) });
       ctx.peran = CC.peranEfektif(ctx.user);
     }
     if (a.modul && !CC.modulAktif(a.modul)) CC.galat('MODULE_OFF', 'Fitur ini belum diaktifkan oleh Admin.');

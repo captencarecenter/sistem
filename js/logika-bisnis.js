@@ -695,8 +695,10 @@ CC.hookSimpan.akun = function (ctx, d, baru) {
   if (CC.semua(CC.T.USER).some(function (u) { return u.username === d.username && u.id !== d.id; })) CC.galat('CONFLICT', 'Username "' + d.username + '" sudah dipakai.');
   if ((d.role === 'PRW' || d.role === 'HV') && !d.perawat_id) CC.galat('VALIDATION', 'Akun perawat wajib ditautkan ke data perawat.', { perawat_id: 'Pilih perawat' });
   if (d.no_wa) d.no_wa = CC.u.hp08(d.no_wa);
+  if (d.sub_role === 'PC') d.sub_role = 'PETTY_CASH';   // nilai lama form akun (sebelum v2.2.1)
+  if (d.peran_tambahan !== undefined) d.peran_tambahan = CC.peranTambahan(d).join(',');   // v2.2.1: disaring server (ADM/PRW ditolak)
   if (baru) {
-    var kuat = d.role === 'ADM' || d.role === 'KEU', pin = CC.pinAcak(kuat ? 10 : 6, kuat), salt = CC.env.uuid();
+    var kuat = CC.perluSandiKuat(d), pin = CC.pinAcak(kuat ? 10 : 6, kuat), salt = CC.env.uuid();
     d.pin_hash = CC.env.hashPin(pin, salt); d.salt = salt; d.status_akun = 'Aktif'; d.wajib_ganti_pin = 'YA'; d.percobaan_gagal = 0;
     ctx.ekstra = { pin_awal: pin };
   } else { delete d.pin_hash; delete d.salt; }
@@ -704,7 +706,7 @@ CC.hookSimpan.akun = function (ctx, d, baru) {
 };
 CC.A['akun.resetPin'] = {
   roles: ['ADM'], tulis: true,
-  fn: function (ctx, p) { var u = CC.cari(CC.T.USER, p.id), kuat = u.role === 'ADM' || u.role === 'KEU', pin = CC.pinAcak(kuat ? 10 : 6, kuat), salt = CC.env.uuid(); CC.ubah(ctx, CC.T.USER, u.id, { pin_hash: CC.env.hashPin(pin, salt), salt: salt, wajib_ganti_pin: 'YA', percobaan_gagal: 0, terkunci_sampai: '', rev_sesi: CC.env.now().getTime() }, { aksi: 'RESET_PIN' }); ctx.pesan = 'PIN direset. Sampaikan PIN baru secara langsung; wajib diganti saat login.'; return { pin_awal: pin }; }
+  fn: function (ctx, p) { var u = CC.cari(CC.T.USER, p.id), kuat = CC.perluSandiKuat(u), pin = CC.pinAcak(kuat ? 10 : 6, kuat), salt = CC.env.uuid(); CC.ubah(ctx, CC.T.USER, u.id, { pin_hash: CC.env.hashPin(pin, salt), salt: salt, wajib_ganti_pin: 'YA', percobaan_gagal: 0, terkunci_sampai: '', rev_sesi: CC.env.now().getTime() }, { aksi: 'RESET_PIN' }); ctx.pesan = 'PIN direset. Sampaikan PIN baru secara langsung; wajib diganti saat login.'; return { pin_awal: pin }; }
 };
 CC.A['akun.bukaKunci'] = { roles: ['ADM'], tulis: true, fn: function (ctx, p) { CC.ubah(ctx, CC.T.USER, p.id, { percobaan_gagal: 0, terkunci_sampai: '' }, { aksi: 'BUKA_KUNCI' }); ctx.pesan = 'Kunci akun dibuka.'; return true; } };
 CC.A['akun.cabutSesi'] = { roles: ['ADM'], tulis: true, fn: function (ctx, p) { CC.ubah(ctx, CC.T.USER, p.id, { rev_sesi: CC.env.now().getTime() }, { aksi: 'CABUT_SESI' }); ctx.pesan = 'Semua sesi akun dicabut.'; return true; } };

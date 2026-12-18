@@ -13,11 +13,17 @@ python3 -m http.server 8080     # lalu buka http://localhost:8080
 
 `js/config.js` dengan `USE_MOCK: true` (mode demo; buat dulu berkasnya bila belum ada): seluruh logika berjalan di peramban dengan data contoh. Di halaman masuk, klik **Akses Cepat Mode Demo** lalu pilih peran (form terisi & langsung masuk); ganti peran kapan saja lewat dropdown **Peran** di bilah atas.
 
+## Yang baru di v2.2.1
+
+- **Akses tambahan per akun:** satu staf bisa memegang beberapa jobdesk, misalnya Home Visit + Petty Cash. Admin mencentangnya di **Pengaturan → Akun & peran**. Setiap halaman dibuka sebagai peran yang memberi menu itu, dan server memeriksanya di setiap permintaan.
+- **Perbaikan form akun:** sub-peran "Admin Petty Cash" kini tersimpan dengan benar.
+- Backend berubah (server 1.2.1): tempel ulang 4 berkas `.gs` (Kode, Logika_Inti, Logika_Modul, Logika_Bisnis) lalu deploy versi baru; tidak perlu `migrasiSkema()`. Langkah lengkap ada di PANDUAN-INSTALASI.md bagian "Memperbarui dari v2.2.0 ke v2.2.1".
+
 ## Yang baru di v2.2
 
 Versi ini **mengubah backend** (server 1.2.0): tempel ulang 4 berkas `.gs` (Kode, Logika_Inti, Logika_Bisnis, Logika_Dokumen) lalu deploy versi baru; tidak perlu `migrasiSkema()`. Langkah lengkap ada di PANDUAN-INSTALASI.md bagian "Memperbarui dari v2.1.1 ke v2.2.0".
 
-> Paket frontend v2.2.0 **tidak berisi `js/config.js`**, agar bisa ditimpa ke repository tanpa menghapus alamat server Anda. Untuk pasang baru atau mencoba lokal, buat `js/config.js` (contoh isi di PANDUAN-INSTALASI.md bagian 2).
+> Paket frontend v2.2.1 **tidak berisi `js/config.js`**, agar bisa ditimpa ke repository tanpa menghapus alamat server Anda. Untuk pasang baru atau mencoba lokal, buat `js/config.js` (contoh isi di PANDUAN-INSTALASI.md bagian 2).
 
 - **Logo resmi Capten Care** menjadi bawaan di sidebar, layar pemuat, halaman masuk, halaman publik, favicon, ikon instal HP (latar putih), kop surat PDF, dan invoice (`assets/logo.svg`, `assets/logo-ikon.svg`, `assets/icons/`).
 - **Mode tampilan Glassmorphism Bento** (opsional): Admin memilih di **Pengaturan → Tampilan & branding** antara *Clinical Precision* (bawaan) dan *Glassmorphism Bento*; langsung terlihat sebelum disimpan, berlaku untuk semua pengguna setelah disimpan.

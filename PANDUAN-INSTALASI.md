@@ -1,6 +1,12 @@
-# Panduan Instalasi — Capten Care Integrated Management System v2.2.0
+# Panduan Instalasi — Capten Care Integrated Management System v2.2.1
 
-> **v2.2.0 (12 Desember 2026)** — frontend **v2.2.0**, server **v1.2.0**.
+> **v2.2.1 (18 Desember 2026)** — frontend **v2.2.1**, server **v1.2.1**.
+>
+> - **Akses tambahan per akun.** Satu staf bisa memegang lebih dari satu jobdesk, misalnya Home Visit sekaligus Petty Cash. Admin mencentangnya di Pengaturan → Akun & peran (bagian 15).
+> - **Perbaikan form akun.** Sub-peran "Admin Petty Cash" kini tersimpan dengan benar. Akun Petty Cash lama yang terlanjur mendapat akses Keuangan penuh otomatis kembali menjadi Staf Petty Cash.
+> - Backend berubah di 4 berkas: `Kode.gs`, `Logika_Inti.gs`, `Logika_Modul.gs`, `Logika_Bisnis.gs`. Cara memperbarui ada di bagian "Memperbarui dari v2.2.0 ke v2.2.1".
+>
+> **Isi v2.2.0 (12 Desember 2026)** — frontend v2.2.0, server v1.2.0:
 >
 > - **Logo resmi Capten Care** (emblem C-palang + tulisan CAPTEN CARE, cyan) menjadi bawaan di seluruh sistem: sidebar, layar pemuat, halaman masuk, halaman publik, favicon, ikon instal HP (latar putih), kop surat PDF, dan invoice.
 > - **Mode tampilan baru "Glassmorphism Bento"** yang bisa dipilih Admin di Pengaturan → Tampilan & branding. Bawaan tetap **Clinical Precision**.
@@ -167,7 +173,7 @@ Masuk sebagai `admin` dengan sandi dari log, lalu ganti sandi. Kemudian buka **P
 2. **Profil perusahaan** → alamat, nomor izin, rekening, dan **penandatangan per jenis dokumen**.
 3. **Gaji & remunerasi** → periksa angka usulan lalu **Simpan versi baru**. Sebelum pengaturan gaji pernah disimpan, hasil hitung gaji bernilai 0 dengan catatan "Lengkapi pengaturan".
 4. **Paket layanan**, **SLA & shift**, **Master daftar**, **Penomoran** (lanjutkan nomor terakhir surat/invoice lama).
-5. **Akun & peran** → buat akun setiap staf. PIN awal tampil **sekali** di layar; sampaikan langsung dan wajib diganti saat login pertama. Akun perawat wajib ditautkan ke data perawat.
+5. **Akun & peran** → buat akun setiap staf. PIN awal tampil **sekali** di layar; sampaikan langsung dan wajib diganti saat login pertama. Akun perawat wajib ditautkan ke data perawat. Staf yang memegang lebih dari satu jobdesk cukup satu akun dengan **Akses tambahan** (bagian 15).
 6. **Modul** → aktifkan modul opsional yang dipakai (Penilaian Klien, Kunjungan Pengawasan, Mess & Antar-Jemput, Penalti Kontrak).
 7. **Tampilan & branding** → unggah **Logo aplikasi** dan **Favicon** milik perusahaan (bagian 12).
 8. **Halaman masuk** → ganti gambar contoh slideshow dengan foto suasana layanan Anda dan sesuaikan skenario kartu (bagian 11).
@@ -259,6 +265,8 @@ Pemicu dipasang satu per satu. Bila layanan Google menolak sesaat, setiap pemicu
 | Foto profil gagal disimpan, atau hilang setelah halaman dimuat ulang | Backend belum v2.1, atau `migrasiSkema()` belum dijalankan sehingga kolom `foto_url` di tab Users belum ada |
 | Gambar slideshow atau logo tidak muncul | Gambar harus diunggah lewat Pengaturan (tersimpan di folder Drive `Aset_Brand`). Berkas yang dipindah keluar dari folder itu tidak dilayani demi keamanan; unggah ulang |
 | Favicon di tab sudah berganti, tapi ikon di layar HP belum | Ikon instal (PWA) diambil dari berkas di repositori, bukan dari Pengaturan (bagian 12.2) |
+| Staf sudah diberi akses tambahan, tetapi menunya belum muncul | Minta staf memuat ulang aplikasi (Ctrl+Shift+R, atau tutup lalu buka lagi di HP). Pastikan backend sudah v1.2.1 dan frontend v2.2.1 |
+| Menu akses tambahan muncul, tetapi saat dibuka tertulis "tidak punya akses" | Frontend masih versi lama. Push frontend v2.2.1 lalu Ctrl+Shift+R |
 | Logo lama (kotak gelap) masih tampil setelah update | Tekan Ctrl+Shift+R. Bila masih, pastikan `assets/logo.svg`, `assets/logo-ikon.svg`, dan `assets/icons/` dari paket v2.2.0 ikut ter-push |
 | Kop surat/invoice masih logo lama | Backend belum v1.2.0: tempel ulang `Logika_Dokumen.gs`, lalu Deploy versi baru |
 | Mode Glass terasa berat di HP/komputer lama | Pilih **Clinical Precision** di Pengaturan → Tampilan & branding → Simpan tampilan |
@@ -386,6 +394,24 @@ Semua isian di Tampilan & branding (preset warna, pemilih warna, kode hex, font,
 
 **Pratinjau.** Pratinjau Halaman masuk dirender pada ukuran panel desktop lalu diperkecil, sehingga logo, kartu, 4 tanda vital, linimasa, progres, kontrol, keterangan slide, dan 3 lencana bawah tampil utuh. Tombol **Perbesar** membukanya di jendela besar. Pratinjau editor template dokumen dirender selebar kertas A4 lalu diperkecil; tombol **Ukuran asli** menampilkan 100% dengan gulir mendatar.
 
+## 15. Akses tambahan — satu staf, beberapa jobdesk (v2.2.1)
+
+Contoh: staf Home Visit yang juga memegang petty cash.
+
+1. Masuk sebagai Admin → **Pengaturan → Akun & peran** → klik akun staf → **Ubah data**.
+2. Biarkan **Peran** sesuai jobdesk utamanya (misalnya *HV — Home Visit*).
+3. Di **Akses tambahan**, centang jobdesk kedua (misalnya **Staf Petty Cash**) → **Simpan**. Daftar akun akan menampilkan `HV +PC`.
+4. Minta staf memuat ulang aplikasi. Sidebar sekarang memuat menu Home Visit **dan** Buku Petty Cash, dan di bawah namanya tertulis "Tim Home Visit + Staf Petty Cash".
+
+Aturannya:
+
+- Setiap halaman dibuka sebagai peran yang memberi menu itu. Di Buku Petty Cash, staf tadi punya hak penuh Staf Petty Cash (isi kas, ajukan pengeluaran, batalkan pengajuannya); persetujuan tetap di Keuangan. Di Home Visit, haknya tetap sebagai Tim Home Visit. Server memeriksa ini di setiap permintaan.
+- Bila satu menu dimiliki dua peran sekaligus, menu itu dibuka sebagai **peran utama**. Jadikan peran yang cakupannya paling luas sebagai peran utama.
+- Akun Admin dan Perawat Lapangan tidak dapat diberi akses tambahan. Peran yang sejenis dengan peran utama juga tidak bisa dicentang (misalnya akun HV tidak diberi Koordinator HV; gunakan sub-peran).
+- Akun yang memegang Keuangan atau Petty Cash (termasuk sebagai akses tambahan) wajib memakai kata sandi minimal 8 karakter saat mengganti atau mereset PIN. PIN lamanya tetap bisa dipakai sampai diganti.
+- Notifikasi untuk suatu peran (misalnya pengajuan petty cash) juga dikirim ke staf yang memegangnya sebagai akses tambahan.
+- Bila jobdesk berubah, hapus centangnya lalu **Simpan**. Akses langsung tertutup di server.
+
 ## Memperbarui dari v1.0.0 ke v2.0.0
 
 v2.0 hanya mengubah tampilan (frontend). **Backend Apps Script tidak perlu diubah** — tidak ada `.gs` baru, tidak perlu `migrasiSkema()` maupun deployment baru.
@@ -416,7 +442,7 @@ v2.1.1 hanya mengubah **satu berkas backend**. Frontend, data, dan Script Proper
 3. **Deploy → Manage deployments → ✏️ Edit → Version: New version → Deploy.** Jangan membuat *New deployment*.
 4. Frontend **tidak perlu** diubah. Untuk memastikan, klik chip status koneksi di bilah atas aplikasi. Bagian **Versi** harus tertulis "Aplikasi v2.1.0 · server v1.1.1".
 
-Jika Anda masih di v2.0.0, ikuti bagian "Memperbarui dari v2.0.0 ke v2.1.0" memakai berkas dari paket ini. `Kode.gs` di paket ini sudah versi terbaru (server 1.2.0).
+Jika Anda masih di v2.0.0, ikuti bagian "Memperbarui dari v2.0.0 ke v2.1.0" memakai berkas dari paket ini. `Kode.gs` di paket ini sudah versi terbaru (server 1.2.1).
 
 ## Memperbarui dari v2.1.1 ke v2.2.0
 
@@ -431,7 +457,22 @@ Data, sheet, dan Script Properties **tidak berubah**; tidak perlu `migrasiSkema(
 
 Frontend v2.2.0 tetap bisa berjalan dengan backend v1.1.1 (pilihan mode tetap tersimpan), tetapi perbaikan validasi Padat/Dikurangi dan logo baru di kop surat & invoice baru berlaku setelah backend v1.2.0 dipasang.
 
-## 15. Hasil uji sebelum serah terima
+Bila Anda memperbarui langsung dari v2.1.1 memakai paket v2.2.1, timpa **5 berkas**: `Kode.gs`, `Logika_Inti.gs`, `Logika_Modul.gs`, `Logika_Bisnis.gs`, `Logika_Dokumen.gs`. Langkah lainnya sama.
+
+## Memperbarui dari v2.2.0 ke v2.2.1
+
+Data dan Script Properties **tidak berubah**. Tidak perlu `migrasiSkema()`: kolom baru `peran_tambahan` di tab `01_USERS_AUTH` dibuat otomatis saat akun pertama kali disimpan.
+
+1. **Backend dulu.** Di editor Apps Script, timpa seluruh isi **4 berkas** dengan versi v2.2.1: `Kode.gs`, `Logika_Inti.gs`, `Logika_Modul.gs`, `Logika_Bisnis.gs`. Klik **Save**.
+2. **Deploy → Manage deployments → ✏️ Edit → Version: New version → Deploy.** Jangan membuat *New deployment*, karena URL `/exec` akan berubah.
+3. **Frontend.** Ekstrak `capten-care-frontend-v2.2.1.zip` lalu salin seluruh isinya ke folder repository (boleh menimpa semua; paket ini tidak berisi `js/config.js`).
+4. `git add .` → `git commit -m "v2.2.1"` → `git push`. Tunggu GitHub Pages/Vercel selesai (±1 menit).
+5. Buka aplikasi, tekan **Ctrl+Shift+R**. Kaki halaman harus tertulis **v2.2.1**; klik chip status koneksi → "Aplikasi v2.2.1 · server v1.2.1".
+6. Pasang **backend dan frontend sekaligus** sebelum memberi akses tambahan. Dengan frontend lama, menu tambahan sudah muncul tetapi akan menolak saat dibuka.
+
+**Akun Petty Cash lama.** Bila dulu ada akun Keuangan yang dibuat dengan sub-peran "Admin Petty Cash", akun itu sebelumnya tanpa sengaja mendapat akses Keuangan penuh (jurnal, gaji, laporan keuangan). Setelah update, akun itu menjadi Staf Petty Cash sesuai pilihan saat dibuat. Bila staf tersebut memang perlu akses Keuangan penuh, ubah sub-perannya menjadi kosong.
+
+## 16. Hasil uji sebelum serah terima
 
 - **Logika bisnis (Node):** seluruh aksi API lulus, termasuk RBAC, modul aktif/nonaktif, penggajian, invoice, impor dry-run.
 - **Simulator Apps Script:** 55 eksekusi (setup, data demo, login semua peran, baca/tulis, TTD dokumen, verifikasi publik, antrean WA, pemicu) — lulus; token tidak pernah bocor ke respons maupun ke Sheets; tidak ada kunci (lock) yang tertinggal.
@@ -471,6 +512,13 @@ Frontend v2.2.0 tetap bisa berjalan dengan backend v1.1.1 (pilihan mode tetap te
 - `setupAppEnvironment()` di simulator memasang tepat 5 pemicu. Menjalankan `pasangTrigger()` sekali lagi tidak menambah pemicu.
 - Masuk, boot, `publik.login`, unggah foto profil, dan peta foto staf di boot tetap lulus. Versi server yang tampil 1.1.1.
 - Semua berkas `.gs` lolos cek sintaks. `Logika_*.gs` tetap identik dengan `js/logika-*.js`.
+
+**Uji v2.2.1 (18 Desember 2026, simulator Apps Script + Chromium mode demo & mode server):**
+
+- Simulator Apps Script 24/24 lulus. Admin menyimpan akses tambahan dan server menyaring ADM/PRW/HV/HVK. Staf HV+PC: menu Home Visit dan Petty Cash ada, Jurnal tidak. Petty Cash ditolak bila diminta sebagai HV dan boleh sebagai PC (isi kas & ajukan ya, setujui tidak). Isi kas tersimpan. Home Visit ditolak bila diminta sebagai PC. Peran palsu (KEU, ADM) diabaikan. Cache server dipisah per peran, dan `batch` membawa peran per panggilan. Notifikasi PC sampai ke staf HV+PC. PIN 6 digit ditolak dan reset memberi sandi 10 karakter. Sub-peran lama `PC` dibaca sebagai Petty Cash. Akun ADM tidak menerima tambahan. Mencabut akses langsung menolak permintaan.
+- Uji regresi: 49 aksi baca × 10 akun demo berperan tunggal (490 hasil) dibandingkan dengan v2.2.0. Hasilnya identik, kecuali nomor versi server dan kolom baru `peran_tambahan` yang kosong di daftar akun.
+- Peramban (Chromium): 13/13 lulus di mode demo dan 14/14 di mode server. Form akun memuat Akses tambahan, peran sejenis dimatikan, dan peran ADM mematikan semua pilihan. Daftar akun menampilkan `+PC`, sidebar menampilkan menu gabungan dan label peran. Petty Cash terbuka sebagai PC dengan tombol Isi kas & Ajukan pengeluaran, isi kas tersimpan, lalu Home Visit kembali sebagai HV. Profil menampilkan akses tambahan, dan ke-12 menu staf terbuka tanpa penolakan. Mode server: permintaan dari halaman Petty Cash membawa `peran=PC`. 0 galat JavaScript.
+- Uji v2.2.0 diulang di frontend v2.2.1: 12/12 lulus. Sapuan 47 halaman × 2 mode × 3 ukuran layar: 0 galat JavaScript.
 
 **Uji v2.2.0 (12 Desember 2026, mode demo Chromium + simulator Apps Script):**
 

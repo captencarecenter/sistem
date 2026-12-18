@@ -10,7 +10,7 @@ CC.A = CC.A || {};
 /* ---------- bantuan gabung data (memo per permintaan) ---------- */
 CC.peta = function (t) { var m = {}; CC.semua(t).forEach(function (r) { m[r.id] = r; }); return m; };
 CC.namaPerawat = function (id) { if (!id) return ''; var r = CC.cari(String(id).indexOf('PHV') === 0 ? CC.T.PHV : CC.T.PHC, id); return r ? r.nama : id; };
-CC.usersPeran = function (peran) { return CC.semua(CC.T.USER).filter(function (u) { return u.status_akun === 'Aktif' && peran.indexOf(CC.peranEfektif(u)) > -1; }); };
+CC.usersPeran = function (peran) { return CC.semua(CC.T.USER).filter(function (u) { return u.status_akun === 'Aktif' && CC.peranSemua(u).some(function (e) { return peran.indexOf(e) > -1; }); }); };   // v2.2.1: termasuk peran tambahan
 CC.userPerawat = function (perawatId) { var a = CC.semua(CC.T.USER); for (var i = 0; i < a.length; i++) if (a[i].perawat_id === perawatId && a[i].status_akun === 'Aktif') return a[i]; return null; };
 CC.shiftDaftar = function () { return CC.set('shift') || CC.BAWAAN.shift; };
 CC.shiftInfo = function (kode) { var s = CC.shiftDaftar(); for (var i = 0; i < s.length; i++) if (s[i].kode === kode) return s[i]; return { kode: kode, label: kode, batas: '20:00' }; };
@@ -101,9 +101,10 @@ CC.A['auth.login'] = {
     return { token: CC.buatToken(u), me: CC.profilAman(u) };
   }
 };
+/* Akun yang memegang uang (ADM/KEU/PC — termasuk sebagai peran tambahan) wajib kata sandi minimal 8 karakter */
+CC.perluSandiKuat = function (u) { return CC.peranSemua(u).some(function (e) { return e === 'ADM' || e === 'KEU' || e === 'PC'; }); };
 CC.cekKekuatanPin = function (u, pin) {
-  var e = CC.peranEfektif(u);
-  if (e === 'ADM' || e === 'KEU' || e === 'PC') { if (String(pin).length < 8) CC.galat('VALIDATION', 'Kata sandi Admin/Keuangan minimal 8 karakter.', { baru: 'Minimal 8 karakter' }); }
+  if (CC.perluSandiKuat(u)) { if (String(pin).length < 8) CC.galat('VALIDATION', 'Kata sandi Admin/Keuangan minimal 8 karakter.', { baru: 'Minimal 8 karakter' }); }
   else if (!/^\d{6,}$/.test(String(pin))) CC.galat('VALIDATION', 'PIN minimal 6 digit angka.', { baru: 'Minimal 6 digit angka' });
 };
 CC.A['auth.gantiPin'] = {
@@ -119,7 +120,14 @@ CC.A['auth.gantiPin'] = {
     return true;
   }
 };
+/* v2.2.1: lencana menu digabung dari semua peran akun (peran utama menang bila kuncinya sama) */
 CC.badge = function (ctx) {
+  var semua = CC.peranSemua(ctx.user);
+  if (semua.length < 2) return CC.badgePeran(ctx);
+  var b = {}; semua.slice().reverse().forEach(function (e) { Object.assign(b, CC.badgePeran(Object.assign({}, ctx, { peran: e }))); });
+  return b;
+};
+CC.badgePeran = function (ctx) {
   var e = ctx.peran, b = {}, now = CC.u.dt(), hari = CC.u.tgl();
   if (['ADM', 'KEP', 'HV', 'HVK', 'CS', 'OPS', 'HRD'].indexOf(e) > -1) b.kasus = CC.aktifSaja(CC.semua(CC.T.KASUS)).filter(function (k) { return k.status !== 'Selesai' && k.status !== 'Dibatalkan'; }).length;
   if (['ADM', 'CS', 'OPS'].indexOf(e) > -1) b.lead = CC.semua(CC.T.LEAD).filter(function (l) { return (l.status_pipeline === 'Lead Masuk' || l.status_pipeline === 'Follow-up') && CC.u.selisihJam(l.followup_terakhir || l.tanggal_masuk) > 48; }).length;
@@ -132,12 +140,13 @@ CC.badge = function (ctx) {
 CC.A['auth.boot'] = {
   fn: function (ctx) {
     var u = ctx.user, notif = CC.semua(CC.T.NOTIF).filter(function (n) { return n.kanal === 'INAPP' && n.user_tujuan === u.id && n.dibaca !== 'YA'; }).length;
-    var prof = CC.set('profil'), gaji = CC.set('gaji');
+    var prof = CC.set('profil'), gaji = CC.set('gaji'), semua = CC.peranSemua(u);
+    var lihatHarga = semua.some(function (e) { return CC.lihatNominal({ peran: e }) || e === 'KEP'; }), lihatGaji = semua.some(function (e) { return CC.lihatMargin({ peran: e }) || e === 'KEP'; });
     return {
       me: CC.profilAman(u), menu: CC.menuUntuk(u), modul: CC.set('modul'), branding: CC.set('branding'), shift: CC.shiftDaftar(), master: CC.set('master'),
       profil: { brand: prof.brand, nama_perusahaan: prof.nama_perusahaan, kota: prof.kota, rekening: prof.rekening, alamat: prof.alamat, telepon: prof.telepon, email: prof.email, izin: prof.izin, website: prof.website },
       format_laporan: CC.set('format_laporan'), operasional: CC.set('operasional'), badge: CC.badge(ctx), notif_belum: notif,
-      paket: CC.aktifSaja(CC.semua(CC.T.PAKET)).sort(function (a, b) { return Number(a.urutan) - Number(b.urutan); }).map(function (p) { var c = Object.assign({}, p); if (!CC.lihatNominal(ctx) && ctx.peran !== 'KEP') { c.harga_bawaan = ''; } if (!CC.lihatMargin(ctx) && ctx.peran !== 'KEP') c.gaji_bawaan = ''; return c; }),
+      paket: CC.aktifSaja(CC.semua(CC.T.PAKET)).sort(function (a, b) { return Number(a.urutan) - Number(b.urutan); }).map(function (p) { var c = Object.assign({}, p); if (!lihatHarga) { c.harga_bawaan = ''; } if (!lihatGaji) c.gaji_bawaan = ''; return c; }),
       gaji_tersimpan: !!gaji && CC.setRiwayat('gaji').length > 0,
       foto_staf: CC.petaFotoStaf(),
       server: { versi: CC.VERSI, waktu: CC.u.dt(), mode: CC.env.mode }

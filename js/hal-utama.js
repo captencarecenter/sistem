@@ -259,7 +259,7 @@
       /* ----- Foto profil (opsional): dipotong persegi dari tengah, 256×256 px JPG, lalu dikirim ----- */
       function blokFoto() {
         var ada = !!(A.Sesi.me && A.Sesi.me.foto_url);
-        return UI.ava(me.nama, 'xl', 'u:' + me.id) + '<div class="aksi"><h2>' + e(me.nama) + '</h2><div>' + UI.lencana(me.peran_label, 'gelap') + '</div>' +
+        return UI.ava(me.nama, 'xl', 'u:' + me.id) + '<div class="aksi"><h2>' + e(me.nama) + '</h2><div>' + UI.lencana(me.peran_label, 'gelap') + (me.peran_tambahan || []).map(function (x) { return ' ' + UI.lencana('+ ' + x.label, 'info'); }).join('') + '</div>' +
           '<div class="baris bungkus celah-8"><label class="btn kecil' + (ada ? '' : ' primer') + '" data-foto-tombol>' + ic('camera') + '<span>' + (ada ? 'Ganti foto' : 'Unggah foto') + '</span><input type="file" accept="image/jpeg,image/png,image/webp" hidden data-foto-unggah></label>' +
           (ada ? '<button type="button" class="btn kecil hantu" data-a="hapus-foto">' + ic('trash-2') + 'Hapus</button>' : '') + '</div><span class="kecil redup">Opsional · JPG, PNG, atau WebP</span></div>';
       }
