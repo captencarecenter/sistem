@@ -103,6 +103,44 @@ CC.esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, fu
 CC.placeholderDipakai = function (blok) { var s = JSON.stringify(blok || []), out = {}, re = /\{\{\s*([A-Za-z0-9_]+)/g, m; while ((m = re.exec(s))) out[m[1]] = 1; return Object.keys(out); };
 CC.cekPlaceholder = function (jenis, blok) { var izin = CC.PH_UMUM.concat(CC.PH[jenis] || []); var asing = CC.placeholderDipakai(blok).filter(function (k) { return izin.indexOf(k) === -1; }); if (asing.length) CC.galat('VALIDATION', 'Placeholder tidak dikenal untuk ' + CC.DOK[jenis].label + ': ' + asing.map(function (x) { return '{{' + x + '}}'; }).join(', ') + '. Pilih dari katalog placeholder.'); };
 
+/* ---------- v2.2.2: Template Google Docs — link → ID, pemeriksaan isi, data contoh ---------- */
+/* Terima link lengkap (docs.google.com/document/d/ID/edit, drive.google.com/file/d/ID, ?id=ID) atau ID saja. '' = tidak dikenali */
+CC.idGoogleDocs = function (v) {
+  v = String(v || '').trim(); var m = /\/d\/([A-Za-z0-9_-]{20,})/.exec(v) || /[?&]id=([A-Za-z0-9_-]{20,})/.exec(v);
+  return m ? m[1] : (/^[A-Za-z0-9_-]{20,}$/.test(v) ? v : '');
+};
+/* Pastikan dokumen bisa dibuka server, benar-benar Google Docs, dan semua placeholder-nya dikenal. Mengembalikan { nama, catatan } */
+CC.cekDocs = function (jenis, id) {
+  if (!CC.env.periksaDocs) return { nama: '', catatan: '' };   // mode demo: tidak ada akses Google Docs
+  function tolak(m, k) { CC.galat('VALIDATION', m, { google_docs_id: k }); }
+  var r = CC.env.periksaDocs(id), izin = CC.PH_UMUM.concat(CC.PH[jenis] || []), ada = {}, asing = {}, m, re = /\{\{[^{}]*\}\}/g;
+  if (r.alasan === 'akses') tolak('Dokumen tidak bisa dibuka oleh server. Periksa link-nya, lalu bagikan dokumen itu ke akun Google pemilik aplikasi' + (r.pemilik ? ' (' + r.pemilik + ')' : '') + '.', 'Belum dibagikan / link salah');
+  if (r.alasan === 'sampah') tolak('Dokumen itu ada di Sampah Google Drive. Pulihkan dulu atau pakai dokumen lain.', 'Ada di Sampah');
+  if (r.alasan === 'jenis') tolak('Berkas itu bukan Google Docs (misalnya masih Word atau PDF). Buka berkasnya di Google Drive, pilih File → Simpan sebagai Google Dokumen, lalu pakai link yang baru.', 'Bukan Google Docs');
+  while ((m = re.exec(r.teks))) {
+    var k = /^\{\{\s*([A-Za-z0-9_]+)\s*(?:\|\s*[a-z]+(?::[^}]*)?)?\s*\}\}$/.exec(m[0]);
+    if (k && izin.indexOf(k[1]) > -1) { ada[k[1]] = 1; continue; }
+    var polos = m[0].replace(/[{}]/g, '').split('|')[0].trim().toLowerCase().replace(/[\s-]+/g, '_'), mirip = izin.filter(function (x) { return x.toLowerCase() === polos; })[0];
+    asing[m[0].replace(/\s+/g, ' ')] = mirip ? '{{' + mirip + '}}' : '';
+  }
+  var salah = Object.keys(asing), sisa = r.teks.replace(re, ' '), p = sisa.search(/\{\{|\}\}/);
+  if (salah.length) tolak('Placeholder tidak dikenal untuk ' + CC.DOK[jenis].label + ': ' + salah.slice(0, 6).map(function (x) { return x + (asing[x] ? ' (tulis ' + asing[x] + ')' : ''); }).join(', ') + (salah.length > 6 ? ', dan ' + (salah.length - 6) + ' lainnya' : '') + '. Perbaiki di Google Docs, lalu simpan lagi.', 'Ada placeholder yang tidak dikenal');
+  if (p > -1) tolak('Ada kurung kurawal yang tidak lengkap di dekat "' + sisa.slice(Math.max(0, p - 15), p + 25).replace(/\s+/g, ' ').trim() + '". Tulis utuh, contoh {{' + (CC.PH[jenis] || [])[0] + '}}.', 'Kurung kurawal tidak lengkap');
+  if (!Object.keys(ada).length) tolak('Dokumen "' + r.nama + '" belum berisi placeholder {{…}}, jadi data tidak akan terisi otomatis. Klik placeholder di editor untuk menyalinnya.', 'Belum ada placeholder');
+  var kurang = ['NOMOR', 'QR'].filter(function (x) { return !ada[x]; }).map(function (x) { return '{{' + x + '}}'; });
+  return { nama: r.nama, catatan: kurang.length ? 'Catatan: ' + kurang.join(' dan ') + ' belum ada di dokumen, jadi surat terbit tanpa ' + kurang.map(function (x) { return x === '{{QR}}' ? 'QR verifikasi' : 'nomor'; }).join(' dan ') + '.' : '' };
+};
+/* Data fiktif untuk pratinjau PDF: tidak memakai data pasien/perawat dan tidak memakai nomor resmi */
+CC.dataContoh = function (jenis) {
+  var prof = CC.set('profil'), ttd = (prof.penandatangan || {})[jenis] || {}, h = CC.u.tgl(), akhir = CC.u.tambahHari(h, 29);
+  var c = { nama_perawat: 'Ns. Contoh Perawat, S.Kep', jabatan_perawat: 'Perawat Home Care', nik_perawat: '3500000000000001', alamat_perawat: 'Jl. Contoh No. 1', tgl_lahir_perawat: '1995-05-17', no_wa_perawat: '081200000001', nama_perawat_hv: 'Ns. Contoh Perawat HV',
+    nama_pasien: 'Tn. Contoh Pasien', tgl_lahir_pasien: '1950-01-20', usia_pasien: CC.u.usia('1950-01-20'), alamat_pasien: 'Jl. Contoh Pasien No. 2', diagnosa: 'Pasca stroke (contoh)', pic_keluarga: 'Contoh Keluarga (Anak)', no_pic: '081200000002', nama_pj: 'Contoh Keluarga', nik_pj: '3500000000000002', alamat_pj: 'Jl. Contoh Pasien No. 2', telp_pj: '081200000002', relasi_pj: 'Anak',
+    layanan: 'Paket Contoh', paket: 'Paket Contoh', keterangan_layanan: 'Pendampingan perawat 24 jam (contoh)', uraian_tugas: 'Uraian tugas sesuai paket (contoh)', shift: '24 Jam', peran: 'Utama', tanggal_berangkat: h, tanggal_selesai: akhir, lama_hari: 30, tanggal_mulai: h, tanggal_akhir: akhir, masa_training_sampai: akhir, lama_kontrak: '30 hari',
+    gaji_deal: 3000000, gaji_pokok: 3000000, fee_harian: 100000, potongan_libur: 100000, jatah_libur: 4, metode_gaji: 'A (bulanan penuh)', tarif_lembur: 150000, biaya_layanan: 6000000, biaya_admin: 250000, no_invoice: '(contoh)', bank: 'Bank Contoh', no_rekening: '0000000000', masa_resign: 30, pengali_penalti: 1,
+    jenis_tindakan: 'Pasang Infus (contoh)', tanggal_tindakan: h, jam_tindakan: '10:00', consent_oleh: 'Contoh Keluarga', consent_relasi: 'Anak', tingkat_sp: 'SP 1', pelanggaran: 'Uraian pelanggaran (contoh)', tanggal_kejadian: h, berlaku_sampai: akhir, perintah_perbaikan: 'Perintah perbaikan (contoh)' };
+  return Object.assign(c, { __pratinjau: true, KOTA: prof.kota, PERUSAHAAN: prof.nama_perusahaan, BRAND: prof.brand, ALAMAT_PERUSAHAAN: prof.alamat, TELEPON_PERUSAHAAN: prof.telepon, EMAIL_PERUSAHAAN: prof.email, IZIN: prof.izin, TANGGAL: h, TTD_NAMA: ttd.nama || '', TTD_JABATAN: ttd.jabatan || '' });
+};
+
 /* ---------- Render blok → HTML siap cetak/PDF ---------- */
 CC.renderDokumen = function (blok, hal, d, opsi) {
   opsi = opsi || {}; hal = Object.assign({}, CC.HALAMAN_AWAL, hal || {});
@@ -191,17 +229,19 @@ CC.A['tpl.simpan'] = {
   roles: ['ADM'], tulis: true,
   fn: function (ctx, p) {
     if (!CC.DOK[p.jenis]) CC.galat('VALIDATION', 'Jenis dokumen tidak dikenal.');
-    if (p.mode === 'GoogleDocs') { if (!/^[A-Za-z0-9_-]{20,}$/.test(String(p.google_docs_id || ''))) CC.galat('VALIDATION', 'ID Google Docs tidak valid.', { google_docs_id: 'Tempel ID dari URL dokumen' }); }
+    var gid = '', cat = '';
+    if (p.mode === 'GoogleDocs') { gid = CC.idWajib(p.google_docs_id); cat = CC.cekDocs(p.jenis, gid).catatan; }   // v2.2.2: link lengkap diterima, isi dokumen dicek
     else CC.cekPlaceholder(p.jenis, p.blok);
     var ver = CC.semua(CC.T.TPL).filter(function (t) { return t.jenis_dokumen === p.jenis; }).length + 1;
-    var r = CC.tambah(ctx, CC.T.TPL, { jenis_dokumen: p.jenis, varian: p.varian || '', nama: p.nama || CC.DOK[p.jenis].label + ' v' + ver, versi: ver, mode: p.mode || 'Editor', isi_blok: JSON.stringify(p.blok || []), pengaturan_halaman: JSON.stringify(p.hal || CC.HALAMAN_AWAL), google_docs_id: p.google_docs_id || '', status: 'Draf', alasan: p.alasan || '' });
-    ctx.pesan = 'Versi ' + ver + ' tersimpan sebagai Draf. Pratinjau lalu Aktifkan.'; return { id: r.id, versi: ver };
+    var r = CC.tambah(ctx, CC.T.TPL, { jenis_dokumen: p.jenis, varian: p.varian || '', nama: p.nama || CC.DOK[p.jenis].label + ' v' + ver, versi: ver, mode: p.mode || 'Editor', isi_blok: JSON.stringify(p.blok || []), pengaturan_halaman: JSON.stringify(p.hal || CC.HALAMAN_AWAL), google_docs_id: gid, status: 'Draf', alasan: p.alasan || '' });
+    ctx.pesan = 'Versi ' + ver + ' tersimpan sebagai Draf. Pratinjau lalu Aktifkan.' + (cat ? ' ' + cat : ''); return { id: r.id, versi: ver };
   }
 };
 CC.A['tpl.aktifkan'] = {
   roles: ['ADM'], tulis: true,
   fn: function (ctx, p) {
     var t = CC.cari(CC.T.TPL, p.id); if (!t) CC.galat('NOT_FOUND', 'Template tidak ditemukan.');
+    if (t.mode === 'GoogleDocs') CC.cekDocs(t.jenis_dokumen, t.google_docs_id);   // v2.2.2: draf lama / dokumen yang berubah tetap diperiksa
     var up = CC.semua(CC.T.TPL).filter(function (x) { return x.jenis_dokumen === t.jenis_dokumen && x.status === 'Aktif' && (x.varian || '') === (t.varian || '') && x.id !== t.id; }).map(function (x) { return { id: x.id, status: 'Nonaktif' }; });
     if (up.length) CC.ubahBanyak(ctx, CC.T.TPL, up);
     CC.ubah(ctx, CC.T.TPL, t.id, { status: 'Aktif', berlaku_mulai: CC.u.tgl() }, { aksi: 'AKTIFKAN_TEMPLATE' });
@@ -218,6 +258,27 @@ CC.A['tpl.pratinjau'] = {
     var d = p.ref_id ? CC.dataDokumen(ctx, p.jenis, p.ref_id, p.isian || {}) : { __pratinjau: true, KOTA: CC.set('profil').kota, PERUSAHAAN: CC.set('profil').nama_perusahaan, BRAND: CC.set('profil').brand, TANGGAL: CC.u.tgl(), TTD_NAMA: (CC.set('profil').penandatangan[p.jenis] || {}).nama, TTD_JABATAN: (CC.set('profil').penandatangan[p.jenis] || {}).jabatan };
     d.NOMOR = d.NOMOR || '(nomor otomatis saat terbit)';
     return { html: CC.renderDokumen(blok, hal, d, { draf: true }) };
+  }
+};
+/* v2.2.2: contoh PDF dari Google Docs. { jenis, google_docs_id } = data fiktif (Admin, editor template); { dok_id } = draf surat yang menunggu TTD.
+   Tidak memakai nomor resmi, tidak menyimpan PDF, dan diberi tulisan "contoh pratinjau" di kaki halaman. */
+CC.idWajib = function (v) { var id = CC.idGoogleDocs(v); if (!id) CC.galat('VALIDATION', 'Link Google Docs tidak dikenali. Buka dokumennya, salin alamat di bilah browser (docs.google.com/document/d/…/edit), lalu tempel di sini.', { google_docs_id: 'Tempel link dokumen' }); return id; };
+CC.A['tpl.pratinjauDocs'] = {
+  roles: ['ADM', 'KEP', 'HV', 'CS', 'HRD', 'OPS', 'KEU'],
+  fn: function (ctx, p) {
+    if (!CC.env.pratinjauDocs) CC.galat('VALIDATION', 'Pratinjau Google Docs dibuat di server, jadi tidak tersedia di mode demo.');
+    var jenis = p.jenis, id, d, cat = '';
+    if (p.dok_id) {
+      var r = CC.cari(CC.T.DOK, p.dok_id), t = r ? CC.cari(CC.T.TPL, r.template_id) : null; if (!r) CC.galat('NOT_FOUND', 'Dokumen tidak ditemukan.');
+      if (r.status !== 'MENUNGGU_TTD' || !t || t.mode !== 'GoogleDocs') CC.galat('VALIDATION', 'Pratinjau ini hanya untuk surat yang menunggu tanda tangan dan memakai template Google Docs.');
+      jenis = r.jenis_dokumen; id = t.google_docs_id; d = CC.u.json(r.data_isian, {});
+    } else {
+      if (ctx.peran !== 'ADM') CC.galat('FORBIDDEN', 'Hanya Admin yang mengatur template.');
+      if (!CC.DOK[jenis]) CC.galat('VALIDATION', 'Jenis dokumen tidak dikenal.');
+      id = CC.idWajib(p.google_docs_id); cat = CC.cekDocs(jenis, id).catatan; d = CC.dataContoh(jenis);
+    }
+    d = Object.assign(d, { NOMOR: '(nomor otomatis saat terbit)', TAHUN: CC.u.tgl().slice(0, 4), BULAN_ROMAWI: CC.u.romawi(CC.u.tgl().slice(5, 7)), TTD_WAKTU: '(saat terbit)', KODE_VERIFIKASI: '(saat terbit)', URL_VERIFIKASI: (CC.set('branding').app_url || '') + '#/v/CONTOH' });
+    return { data: CC.env.pratinjauDocs(id, d, 'Pratinjau_' + jenis), catatan: cat };
   }
 };
 
@@ -250,7 +311,7 @@ CC.A['dok.detail'] = {
     if (r.jenis_dokumen === 'INVOICE') return { id: r.id, jenis: 'INVOICE', nomor: r.nomor, status: r.status, invoice: r.nomor };
     var t = CC.cari(CC.T.TPL, r.template_id) || {}, d = CC.u.json(r.data_isian, {});
     if (r.kode_verifikasi && CC.env.qr) d.__qr = CC.env.qr(d.URL_VERIFIKASI);
-    return { id: r.id, jenis: r.jenis_dokumen, nomor: r.nomor, status: r.status, judul: r.judul, penandatangan: CC.u.json(r.penandatangan, []), kode_verifikasi: r.kode_verifikasi, hash: r.hash_dokumen, berkas_url: r.berkas_url, boleh_ttd: r.status === 'MENUNGGU_TTD' && CC.boleh(ctx.user, CC.DOK[r.jenis_dokumen].ttd), html: CC.renderDokumen(CC.u.json(t.isi_blok, CC.TPL_AWAL[r.jenis_dokumen]), CC.u.json(t.pengaturan_halaman, {}), d, { draf: r.status !== 'TERBIT' }) };
+    return { id: r.id, jenis: r.jenis_dokumen, nomor: r.nomor, status: r.status, judul: r.judul, mode: t.mode || 'Editor', penandatangan: CC.u.json(r.penandatangan, []), kode_verifikasi: r.kode_verifikasi, hash: r.hash_dokumen, berkas_url: r.berkas_url, boleh_ttd: r.status === 'MENUNGGU_TTD' && CC.boleh(ctx.user, CC.DOK[r.jenis_dokumen].ttd), html: CC.renderDokumen(CC.u.json(t.isi_blok, CC.TPL_AWAL[r.jenis_dokumen]), CC.u.json(t.pengaturan_halaman, {}), d, { draf: r.status !== 'TERBIT' }) };
   }
 };
 CC.A['dok.tandatangani'] = {

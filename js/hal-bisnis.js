@@ -37,7 +37,7 @@
         if (ctx.basi()) return;
         var g = U.kelompok(rows, 'status_pipeline'), telat = rows.filter(function (r) { return r.terlambat; }), q = (st.q || '').toLowerCase();
         var tampil = rows.filter(function (r) { return U.cocok(r, q, ['nama_kontak', 'nama_pasien', 'kebutuhan', 'no_wa', 'id', 'wilayah']); });
-        ctx.el.innerHTML = UI.kepala('Pipeline CS', 'Lead → follow-up → deal → Sales Order · seret kartu untuk memindahkan tahap', '<button type="button" class="btn kecil" data-a="karir">' + ic('link') + '<span>Form publik</span></button>' + (bisa ? UI.btn('Lead baru', { k: 'primer kecil', a: 'baru', i: 'user-plus', kunci: 'n' }) : '')) +
+        ctx.el.innerHTML = UI.kepala('Pipeline CS', 'Lead → follow-up → deal → Sales Order · seret kartu untuk memindahkan tahap', (bisa ? '<button type="button" class="btn kecil" data-a="form">' + ic('link') + '<span>Form publik</span></button>' + UI.btn('Lead baru', { k: 'primer kecil', a: 'baru', i: 'user-plus', kunci: 'n' }) : '')) +
           '<div class="grid g4 kpi-baris masuk">' + UI.kpi({ label: 'Lead masuk', nilai: (g['Lead Masuk'] || []).length, utama: true, ikon: 'inbox' }) + UI.kpi({ label: 'Follow-up', nilai: (g['Follow-up'] || []).length, ikon: 'message-circle-more', sub: '<span class="' + (telat.length ? 'bahaya-t tebal' : '') + '">' + telat.length + ' melewati 2 hari</span>' }) + UI.kpi({ label: 'Deal', nilai: (g.Deal || []).length, ikon: 'handshake', sub: U.rpS(U.jumlah(g.Deal || [], 'nilai_deal')) }) + UI.kpi({ label: 'Konversi', nilai: U.persen(rows.length ? (g.Deal || []).length / rows.length * 100 : 0, 0), ikon: 'funnel', sub: (g['Tidak Jadi'] || []).length + ' tidak jadi' }) + '</div>' +
           '<div class="saring mt-16 pudar">' + UI.cari(st.q, 'Cari kontak, pasien, kebutuhan…') + UI.segmen([{ v: 'kanban', l: 'Kanban' }, { v: 'daftar', l: 'Daftar' }], st.tampil, 'tampil') + '</div><div data-wadah class="pudar"></div>';
         var w = qs('[data-wadah]', ctx.el);
@@ -46,7 +46,7 @@
         ctx.on('click', '[data-kartu]', function (c) { detailLead(rows.filter(function (r) { return r.id === c.dataset.kartu; })[0]); });
         ctx.on('input', '[data-f=q]', U.debounce(function (i) { st.q = i.value; R.muatUlang(); }, 250));
         ctx.on('click', '[data-segmen=tampil] button', function (b) { st.tampil = b.dataset.v; R.muatUlang(); });
-        ctx.aksi({ baru: function () { formLead(null); }, karir: function () { U.salin(location.href.split('#')[0] + '#/f/karir'); } });
+        ctx.aksi({ baru: function () { formLead(null); }, form: function () { A.F.buatTautan(); } });   // v2.2.2: sebelumnya keliru menyalin tautan lowongan perawat
         if (ctx.q.baru && bisa) setTimeout(function () { formLead(null); }, 150);
         if (ctx.q.id) { var l0 = rows.filter(function (r) { return r.id === ctx.q.id; })[0]; if (l0) setTimeout(function () { detailLead(l0); }, 150); }
       });

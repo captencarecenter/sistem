@@ -1,6 +1,14 @@
-# Panduan Instalasi — Capten Care Integrated Management System v2.2.1
+# Panduan Instalasi — Capten Care Integrated Management System v2.2.2
 
-> **v2.2.1 (18 Desember 2026)** — frontend **v2.2.1**, server **v1.2.1**.
+> **v2.2.2 (23 Desember 2026)** — frontend **v2.2.2**, server **v1.2.2**.
+>
+> - **Akun perawat tidak bisa salah tautan.** Form akun hanya menampilkan perawat home care untuk peran Perawat dan perawat home visit untuk peran Home Visit. Server ikut menolak tautan yang salah divisi (bagian 16).
+> - **Dashboard perawat** menampilkan penugasan berikutnya beserta tanggal mulainya, dan memberi tahu bila akun belum tersambung ke data perawat home care.
+> - **Template Google Docs** cukup ditempel link-nya. Dokumen diperiksa saat disimpan, ada tombol **Pratinjau dari Google Docs**, dan surat yang sudah terbit menampilkan PDF aslinya di layar (bagian 6).
+> - **Perbaikan:** tombol **Form publik** di Pipeline CS sekarang membuat tautan formulir data pasien. Sebelumnya keliru menyalin tautan lowongan perawat.
+> - Backend berubah di 5 berkas: `Kode.gs`, `Logika_Modul.gs`, `Logika_Bisnis.gs`, `Logika_Dokumen.gs`, `DokumenEngine.gs`. Cara memperbarui ada di bagian "Memperbarui dari v2.2.1 ke v2.2.2".
+>
+> **Isi v2.2.1 (18 Desember 2026)** — frontend v2.2.1, server v1.2.1:
 >
 > - **Akses tambahan per akun.** Satu staf bisa memegang lebih dari satu jobdesk, misalnya Home Visit sekaligus Petty Cash. Admin mencentangnya di Pengaturan → Akun & peran (bagian 15).
 > - **Perbaikan form akun.** Sub-peran "Admin Petty Cash" kini tersimpan dengan benar. Akun Petty Cash lama yang terlanjur mendapat akses Keuangan penuh otomatis kembali menjadi Staf Petty Cash.
@@ -197,7 +205,20 @@ Pesan dikirim lewat antrean oleh pemicu tiap 1 menit, jadi tombol di aplikasi te
 Semua jenis dokumen (Surat Tugas, SPK, SPKWT, Kontrak Layanan, Informed Consent, Surat Peringatan, Invoice) sudah punya template bawaan. Admin dapat mengubahnya di **Dokumen & Surat → Editor template**:
 
 - **Editor bawaan**: susun blok (kop, judul, paragraf, daftar, tabel, tanda tangan), pratinjau langsung, simpan sebagai versi Draf, lalu **Aktifkan**.
-- **Google Docs milik Anda**: tulis surat di Google Docs dengan placeholder `{{NOMOR}}`, `{{nama_perawat}}`, `{{QR}}`, dan lainnya, tempel ID dokumen (bagian panjang di URL), simpan, aktifkan. Saat terbit, server menyalin template (master tidak disentuh), mengisi placeholder, menyisipkan QR, dan menyimpan PDF di folder `Dokumen_PDF`.
+- **Google Docs milik Anda**: tulis surat di Google Docs dengan placeholder `{{NOMOR}}`, `{{nama_perawat}}`, `{{QR}}`, dan lainnya, tempel **link dokumennya**, simpan, aktifkan. Saat terbit, server menyalin template (master tidak disentuh), mengisi placeholder, menyisipkan QR, dan menyimpan PDF di folder `Dokumen_PDF`.
+
+Langkah memakai Google Docs (v2.2.2):
+
+1. Siapkan surat sebagai **Google Docs**. Bila masih Word, buka di Google Drive → **File → Simpan sebagai Google Dokumen**.
+2. Pastikan dokumen itu milik atau **dibagikan ke akun Google pemilik aplikasi** (akun yang memasang Apps Script).
+3. Tulis placeholder di tempat data akan diisi. Klik placeholder di editor untuk menyalinnya, supaya ejaannya persis. Jangan menaruh placeholder di dalam kotak teks atau gambar, karena tidak terbaca.
+4. Di **Dokumen & Surat → Editor template → Surat Tugas → Buka editor**, pilih **Google Docs milik Anda**, lalu tempel link dokumen di **Link Google Docs**.
+5. Klik **Pratinjau dari Google Docs**. PDF contoh tampil di layar dengan data fiktif dan tulisan "CONTOH PRATINJAU" di kaki halaman. Nomor resmi tidak terpakai dan PDF tidak disimpan ke Drive.
+6. Isi catatan perubahan → **Simpan versi baru** → **Aktifkan**.
+
+Saat disimpan dan diaktifkan, server memeriksa dokumen. Penyimpanan ditolak dengan pesan yang jelas bila dokumen tidak bisa dibuka, bukan Google Docs, ada di Sampah, belum berisi placeholder, atau memuat placeholder yang tidak dikenal. Bila `{{NOMOR}}` atau `{{QR}}` belum ada, template tetap tersimpan dengan catatan.
+
+Surat yang memakai Google Docs: sebelum ditandatangani, ada tombol **Pratinjau dari Google Docs** dengan data surat itu. Setelah terbit, layar langsung menampilkan PDF aslinya, dengan tombol **Buka PDF / cetak** dan **Unduh**.
 
 Dokumen yang sudah terbit tidak berubah walaupun template diganti. Nomor, kode verifikasi, dan hash dikunci server saat penandatangan memasukkan PIN.
 
@@ -267,6 +288,10 @@ Pemicu dipasang satu per satu. Bila layanan Google menolak sesaat, setiap pemicu
 | Favicon di tab sudah berganti, tapi ikon di layar HP belum | Ikon instal (PWA) diambil dari berkas di repositori, bukan dari Pengaturan (bagian 12.2) |
 | Staf sudah diberi akses tambahan, tetapi menunya belum muncul | Minta staf memuat ulang aplikasi (Ctrl+Shift+R, atau tutup lalu buka lagi di HP). Pastikan backend sudah v1.2.1 dan frontend v2.2.1 |
 | Menu akses tambahan muncul, tetapi saat dibuka tertulis "tidak punya akses" | Frontend masih versi lama. Push frontend v2.2.1 lalu Ctrl+Shift+R |
+| Perawat sudah ditugaskan, tetapi di akunnya tidak ada tugas | Lihat Dashboard perawat. "Penugasan berikutnya mulai …" berarti tugas belum mulai. "Akun belum tersambung …" berarti tautannya salah: buka Akun & peran → Ubah data → pilih ulang **Tautkan ke perawat**. Bila keduanya tidak ada, periksa tanggal akhir penugasan |
+| Template Google Docs ditolak: "Dokumen tidak bisa dibuka oleh server" | Bagikan dokumen ke akun Google pemilik aplikasi (disebut di pesan), atau periksa link-nya |
+| Template Google Docs ditolak: "bukan Google Docs" | Berkas masih Word/PDF. Buka di Google Drive → File → Simpan sebagai Google Dokumen, lalu pakai link yang baru |
+| "Aksi "tpl.pratinjauDocs" tidak dikenal" | Backend belum v1.2.2. Tempel ulang 5 berkas `.gs`, lalu Deploy versi baru |
 | Logo lama (kotak gelap) masih tampil setelah update | Tekan Ctrl+Shift+R. Bila masih, pastikan `assets/logo.svg`, `assets/logo-ikon.svg`, dan `assets/icons/` dari paket v2.2.0 ikut ter-push |
 | Kop surat/invoice masih logo lama | Backend belum v1.2.0: tempel ulang `Logika_Dokumen.gs`, lalu Deploy versi baru |
 | Mode Glass terasa berat di HP/komputer lama | Pilih **Clinical Precision** di Pengaturan → Tampilan & branding → Simpan tampilan |
@@ -345,7 +370,7 @@ Langkah:
 
 1. Siapkan berkas pengganti dengan **nama dan format yang sama** (SVG tetap SVG, PNG tetap PNG). Jika favicon Anda hanya ada dalam PNG, simpan sebagai `assets/icons/favicon.png` lalu ubah baris favicon di `index.html` menjadi `<link rel="icon" href="assets/icons/favicon.png" type="image/png">`.
 2. Timpa berkas lama di folder repository.
-3. Naikkan versi: `?v=2.2.0` di `index.html` (misalnya menjadi `?v=2.2.1`), `VERSI` di `sw.js` (misalnya `cc-2.2.1`), dan `VERSI` di `js/core.js`.
+3. Naikkan versi: `?v=2.2.2` di `index.html` (misalnya menjadi `?v=2.2.3`), `VERSI` di `sw.js` (misalnya `cc-2.2.3`), dan `VERSI` di `js/core.js`.
 4. `git add . && git commit -m "Ganti ikon" && git push`, lalu tekan Ctrl+Shift+R.
 5. Ikon PWA yang sudah terpasang di HP baru berganti setelah aplikasi dihapus dari layar utama lalu dipasang ulang (perilaku Android/iOS).
 6. Opsional: ubah `name`, `short_name`, dan `theme_color` di `manifest.webmanifest` bila nama atau warna brand berubah.
@@ -412,6 +437,17 @@ Aturannya:
 - Notifikasi untuk suatu peran (misalnya pengajuan petty cash) juga dikirim ke staf yang memegangnya sebagai akses tambahan.
 - Bila jobdesk berubah, hapus centangnya lalu **Simpan**. Akses langsung tertutup di server.
 
+## 16. Akun perawat — menautkan ke data yang benar (v2.2.2)
+
+Akun terhubung ke penugasan lewat **Tautkan ke perawat**, bukan lewat kesamaan nama.
+
+1. **Pengaturan → Akun & peran** → **Akun baru**, atau klik akun yang ada untuk mengubahnya.
+2. Pilih **Peran**. Untuk *PRW — Perawat HC*, daftar hanya memuat perawat home care. Untuk *HV — Home Visit*, hanya perawat home visit.
+3. Pilih nama perawat. Tiap pilihan menampilkan divisi dan ID, misalnya `Ns. Rina Marlina, S.Kep · HC · PHC-001`. Bila satu nama muncul dua kali, pilih ID yang dipakai di Penugasan & Rotasi.
+4. **Simpan**.
+
+**Akun lama yang terlanjur salah** tidak berubah sendiri. Buka akunnya: di bawah isian tertulis "Sebelumnya tertaut ke …, tidak cocok dengan peran ini. Pilih ulang." Pilih data yang benar, lalu simpan. Di sisi perawat, Dashboard menampilkan "Akun belum tersambung ke data perawat home care" sampai diperbaiki.
+
 ## Memperbarui dari v1.0.0 ke v2.0.0
 
 v2.0 hanya mengubah tampilan (frontend). **Backend Apps Script tidak perlu diubah** — tidak ada `.gs` baru, tidak perlu `migrasiSkema()` maupun deployment baru.
@@ -442,7 +478,7 @@ v2.1.1 hanya mengubah **satu berkas backend**. Frontend, data, dan Script Proper
 3. **Deploy → Manage deployments → ✏️ Edit → Version: New version → Deploy.** Jangan membuat *New deployment*.
 4. Frontend **tidak perlu** diubah. Untuk memastikan, klik chip status koneksi di bilah atas aplikasi. Bagian **Versi** harus tertulis "Aplikasi v2.1.0 · server v1.1.1".
 
-Jika Anda masih di v2.0.0, ikuti bagian "Memperbarui dari v2.0.0 ke v2.1.0" memakai berkas dari paket ini. `Kode.gs` di paket ini sudah versi terbaru (server 1.2.1).
+Jika Anda masih di v2.0.0, ikuti bagian "Memperbarui dari v2.0.0 ke v2.1.0" memakai berkas dari paket ini. `Kode.gs` di paket ini sudah versi terbaru (server 1.2.2).
 
 ## Memperbarui dari v2.1.1 ke v2.2.0
 
@@ -457,7 +493,7 @@ Data, sheet, dan Script Properties **tidak berubah**; tidak perlu `migrasiSkema(
 
 Frontend v2.2.0 tetap bisa berjalan dengan backend v1.1.1 (pilihan mode tetap tersimpan), tetapi perbaikan validasi Padat/Dikurangi dan logo baru di kop surat & invoice baru berlaku setelah backend v1.2.0 dipasang.
 
-Bila Anda memperbarui langsung dari v2.1.1 memakai paket v2.2.1, timpa **5 berkas**: `Kode.gs`, `Logika_Inti.gs`, `Logika_Modul.gs`, `Logika_Bisnis.gs`, `Logika_Dokumen.gs`. Langkah lainnya sama.
+Bila Anda memperbarui langsung dari v2.1.1 memakai paket v2.2.2, timpa **6 berkas**: `Kode.gs`, `Logika_Inti.gs`, `Logika_Modul.gs`, `Logika_Bisnis.gs`, `Logika_Dokumen.gs`, `DokumenEngine.gs`. Langkah lainnya sama.
 
 ## Memperbarui dari v2.2.0 ke v2.2.1
 
@@ -472,7 +508,21 @@ Data dan Script Properties **tidak berubah**. Tidak perlu `migrasiSkema()`: kolo
 
 **Akun Petty Cash lama.** Bila dulu ada akun Keuangan yang dibuat dengan sub-peran "Admin Petty Cash", akun itu sebelumnya tanpa sengaja mendapat akses Keuangan penuh (jurnal, gaji, laporan keuangan). Setelah update, akun itu menjadi Staf Petty Cash sesuai pilihan saat dibuat. Bila staf tersebut memang perlu akses Keuangan penuh, ubah sub-perannya menjadi kosong.
 
-## 16. Hasil uji sebelum serah terima
+## Memperbarui dari v2.2.1 ke v2.2.2
+
+Data, sheet, dan Script Properties **tidak berubah**. Tidak perlu `migrasiSkema()`, dan tidak ada izin Google baru.
+
+1. **Backend dulu.** Di editor Apps Script, timpa seluruh isi **5 berkas** dengan versi v2.2.2: `Kode.gs`, `Logika_Modul.gs`, `Logika_Bisnis.gs`, `Logika_Dokumen.gs`, `DokumenEngine.gs`. Klik **Save**.
+2. **Deploy → Manage deployments → ✏️ Edit → Version: New version → Deploy.** Jangan membuat *New deployment*, karena URL `/exec` akan berubah.
+3. **Frontend.** Ekstrak `capten-care-frontend-v2.2.2.zip` lalu salin seluruh isinya ke folder repository (boleh menimpa semua; paket ini tidak berisi `js/config.js`).
+4. `git add .` → `git commit -m "v2.2.2"` → `git push`. Tunggu GitHub Pages/Vercel selesai (±1 menit).
+5. Buka aplikasi, tekan **Ctrl+Shift+R**. Kaki halaman harus tertulis **v2.2.2**; klik chip status koneksi → "Aplikasi v2.2.2 · server v1.2.2".
+6. **Periksa akun perawat** yang tugasnya tidak muncul dan pilih ulang tautannya (bagian 16).
+7. Bila memakai template Google Docs, buka editor template → **Pratinjau dari Google Docs** untuk memastikan hasilnya.
+
+Masih di v2.2.0? Timpa juga `Logika_Inti.gs` (6 berkas).
+
+## 17. Hasil uji sebelum serah terima
 
 - **Logika bisnis (Node):** seluruh aksi API lulus, termasuk RBAC, modul aktif/nonaktif, penggajian, invoice, impor dry-run.
 - **Simulator Apps Script:** 55 eksekusi (setup, data demo, login semua peran, baca/tulis, TTD dokumen, verifikasi publik, antrean WA, pemicu) — lulus; token tidak pernah bocor ke respons maupun ke Sheets; tidak ada kunci (lock) yang tertinggal.
@@ -512,6 +562,14 @@ Data dan Script Properties **tidak berubah**. Tidak perlu `migrasiSkema()`: kolo
 - `setupAppEnvironment()` di simulator memasang tepat 5 pemicu. Menjalankan `pasangTrigger()` sekali lagi tidak menambah pemicu.
 - Masuk, boot, `publik.login`, unggah foto profil, dan peta foto staf di boot tetap lulus. Versi server yang tampil 1.1.1.
 - Semua berkas `.gs` lolos cek sintaks. `Logika_*.gs` tetap identik dengan `js/logika-*.js`.
+
+**Uji v2.2.2 (23 Desember 2026, simulator Apps Script + Chromium mode demo & mode server):**
+
+- Simulator Apps Script 48/48 lulus. Tautan salah divisi ditolak di dua arah, dan akun lama yang salah tetap bisa dinonaktifkan. Penugasan mendatang terurut dari yang terdekat. 9 bentuk link Google Docs dikenali atau ditolak dengan benar. Pemeriksaan dokumen: tidak bisa dibuka, Word, di Sampah, placeholder salah (dengan saran ejaan), kurung tidak lengkap, tanpa placeholder, tanpa nomor/QR. Pratinjau PDF tidak memakai nomor resmi, tidak menyimpan PDF, membuang salinan sementara, dan tidak mengubah dokumen asli.
+- Peramban (Chromium): 17/17 lulus di mode demo dan 24/24 di mode server. 0 galat JavaScript.
+- Uji regresi: 490 hasil baca dari 10 akun demo dibandingkan dengan v2.2.1. Hasilnya identik, kecuali nomor versi server dan dua kolom baru di dashboard perawat.
+- Uji v2.2.1 (24/24, 13/13) dan v2.2.0 (12/12) diulang dan tetap lulus. Sapuan 47 halaman × 2 mode × 3 ukuran layar: 0 galat JavaScript.
+- Belum diuji: Google Docs dan konversi PDF di akun Google sungguhan (simulator memakai dokumen tiruan), serta perangkat iPhone/Android fisik.
 
 **Uji v2.2.1 (18 Desember 2026, simulator Apps Script + Chromium mode demo & mode server):**
 

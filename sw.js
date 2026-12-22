@@ -2,9 +2,9 @@
  * Hanya menyimpan aset statis milik situs ini (HTML/CSS/JS/gambar) agar pembukaan berikutnya instan.
  * Permintaan ke Apps Script (API) & data pasien TIDAK PERNAH di-cache di sini.
  * Naikkan VERSI setiap kali merilis frontend baru. */
-var VERSI = 'cc-2.2.1';
-var INTI = ['./', 'index.html', 'css/style.css?v=2.2.1', 'js/config.js?v=2.2.1', 'js/ikon.js?v=2.2.1', 'js/core.js?v=2.2.1',
-  'js/masuk.js?v=2.2.1', 'js/hal-utama.js?v=2.2.1', 'js/hal-layanan.js?v=2.2.1', 'js/hal-data.js?v=2.2.1', 'js/hal-bisnis.js?v=2.2.1', 'js/hal-sistem.js?v=2.2.1',
+var VERSI = 'cc-2.2.2';
+var INTI = ['./', 'index.html', 'css/style.css?v=2.2.2', 'js/config.js?v=2.2.2', 'js/ikon.js?v=2.2.2', 'js/core.js?v=2.2.2',
+  'js/masuk.js?v=2.2.2', 'js/hal-utama.js?v=2.2.2', 'js/hal-layanan.js?v=2.2.2', 'js/hal-data.js?v=2.2.2', 'js/hal-bisnis.js?v=2.2.2', 'js/hal-sistem.js?v=2.2.2',
   'assets/logo.svg', 'assets/logo-ikon.svg', 'assets/icons/favicon.svg', 'assets/login/contoh-1.jpg', 'manifest.webmanifest'];
 
 self.addEventListener('install', function (e) {

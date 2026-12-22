@@ -6,7 +6,7 @@
  * ===================================================================== */
 (function (W, D) {
   'use strict';
-  var CFG = W.CONFIG || {}, VERSI = '2.2.1';
+  var CFG = W.CONFIG || {}, VERSI = '2.2.2';
 
   /* ===================== UTILITAS ===================== */
   var BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -109,7 +109,7 @@
 
   /* ===================== LAPISAN API ===================== */
   var BACA = {};
-  ('crud.list auth.boot publik.tema publik.login publik.aset foto.ambil notif.inapp cari.global dash.data pasien.detail pasien.tautanList publik.formInfo perawat.direktori perawat.kontrak penugasan.list absensi.grid libur.list laporan.konteks laporan.list laporan.detail laporan.kepatuhan hv.list idf.list idf.detail pipeline.list kasus.list kasus.mingguan turnover.rekap ops.harian so.list so.cekAdmin invoice.list invoice.detail perpanjangan.list gaji.lihat gaji.daftarBayar gaji.simulasi gaji.cariPerawat pc.buku pc.tahunan keu.laporan target.capaian analitik.penjualan pengaturan.ambil log.list sistem.status notif.config notif.antrean wa.perangkat wa.blastList crm.list crm.stats crm.detail berkas.ambil tpl.list tpl.detail tpl.pratinjau dok.list dok.detail publik.verifikasi invoice.html').split(' ').forEach(function (a) { BACA[a] = 1; });
+  ('tpl.pratinjauDocs crud.list auth.boot publik.tema publik.login publik.aset foto.ambil notif.inapp cari.global dash.data pasien.detail pasien.tautanList publik.formInfo perawat.direktori perawat.kontrak penugasan.list absensi.grid libur.list laporan.konteks laporan.list laporan.detail laporan.kepatuhan hv.list idf.list idf.detail pipeline.list kasus.list kasus.mingguan turnover.rekap ops.harian so.list so.cekAdmin invoice.list invoice.detail perpanjangan.list gaji.lihat gaji.daftarBayar gaji.simulasi gaji.cariPerawat pc.buku pc.tahunan keu.laporan target.capaian analitik.penjualan pengaturan.ambil log.list sistem.status notif.config notif.antrean wa.perangkat wa.blastList crm.list crm.stats crm.detail berkas.ambil tpl.list tpl.detail tpl.pratinjau dok.list dok.detail publik.verifikasi invoice.html').split(' ').forEach(function (a) { BACA[a] = 1; });
   function ApiError(code, message, fields) { this.code = code || 'SERVER'; this.message = message || 'Terjadi kesalahan.'; this.fields = fields || null; }
   ApiError.prototype = Object.create(Error.prototype);
   var API = {

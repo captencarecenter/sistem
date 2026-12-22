@@ -694,6 +694,8 @@ CC.hookSimpan.akun = function (ctx, d, baru) {
   if (d.username.length < 3) CC.galat('VALIDATION', 'Username minimal 3 karakter (huruf kecil/angka).', { username: 'Minimal 3' });
   if (CC.semua(CC.T.USER).some(function (u) { return u.username === d.username && u.id !== d.id; })) CC.galat('CONFLICT', 'Username "' + d.username + '" sudah dipakai.');
   if ((d.role === 'PRW' || d.role === 'HV') && !d.perawat_id) CC.galat('VALIDATION', 'Akun perawat wajib ditautkan ke data perawat.', { perawat_id: 'Pilih perawat' });
+  // v2.2.2: PRW hanya ke data perawat home care, HV hanya ke data perawat home visit (salah divisi = tugas tidak pernah tampil)
+  if ((d.role === 'PRW' || d.role === 'HV') && d.status_akun !== 'Nonaktif' && !CC.cari(d.role === 'PRW' ? CC.T.PHC : CC.T.PHV, d.perawat_id)) CC.galat('VALIDATION', d.role === 'PRW' ? 'Akun Perawat HC harus ditautkan ke data perawat home care (HC), bukan home visit.' : 'Akun Home Visit harus ditautkan ke data perawat home visit (HV), bukan home care.', { perawat_id: 'Pilih perawat ' + (d.role === 'PRW' ? 'HC' : 'HV') });
   if (d.no_wa) d.no_wa = CC.u.hp08(d.no_wa);
   if (d.sub_role === 'PC') d.sub_role = 'PETTY_CASH';   // nilai lama form akun (sebelum v2.2.1)
   if (d.peran_tambahan !== undefined) d.peran_tambahan = CC.peranTambahan(d).join(',');   // v2.2.1: disaring server (ADM/PRW ditolak)

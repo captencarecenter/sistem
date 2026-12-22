@@ -259,6 +259,13 @@ CC.kewajibanPerawat = function (perawatId, hari) {
   });
   return out;
 };
+/* v2.2.2: penugasan perawat yang belum mulai (terdekat dulu) — supaya layar kosong tidak dikira data belum masuk */
+CC.tugasBerikut = function (perawatId, hari) {
+  var pas = CC.peta(CC.T.PASIEN);
+  return CC.semua(CC.T.TUGAS).filter(function (t) { return t.perawat_id === perawatId && t.status_arsip !== 'Arsip' && ['Berjalan', 'Diperpanjang'].indexOf(t.status) > -1 && t.tanggal_mulai > hari; })
+    .sort(function (a, b) { return a.tanggal_mulai < b.tanggal_mulai ? -1 : 1; }).slice(0, 3)
+    .map(function (t) { return { penugasan_id: t.id, nama_pasien: (pas[t.pasien_id] || {}).nama_pasien, peran: t.peran, tanggal_mulai: t.tanggal_mulai, shift_label: CC.shiftTugas(t).map(function (s) { return CC.shiftInfo(s).label; }).join(' & ') }; });
+};
 /* daftar laporan wajib (yang batasnya sudah lewat) tapi belum masuk */
 CC.laporanBelumMasuk = function (hari, semuaShift) {
   var lap = {}, out = [], now = CC.u.dt(), phc = CC.peta(CC.T.PHC), pas = CC.peta(CC.T.PASIEN);
@@ -397,6 +404,7 @@ CC.A['dash.data'] = {
     if (e === 'PRW') {
       var pid = ctx.user.perawat_id;
       d.tugas_hari = CC.kewajibanPerawat(pid, hari);
+      d.tugas_berikut = CC.tugasBerikut(pid, hari); d.tautan_ok = !!CC.cari(CC.T.PHC, pid);   // v2.2.2
       var st = CC.statistikKepatuhan(bln + '-01', hari); var saya = st.perawat.filter(function (x) { return x.perawat_id === pid; })[0] || { persen: 100, wajib: 0, tepat: 0 };
       d.kepatuhan = saya;
       d.idf_diminta = CC.semua(CC.T.IDF).filter(function (f) { return f.perawat_id === pid && f.status === 'Draft'; }).length;

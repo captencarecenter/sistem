@@ -73,6 +73,7 @@
       simpan: function (v) { return T('pasien.tautan', { jenis: 'pasien', nama: v.nama, no_wa: v.no_wa }).then(function (r) { r.nama = v.nama; r.no_wa = v.no_wa; return r; }); },
       selesai: function (r) { var url = tautanForm(r.token), pesan = 'Halo ' + r.nama + ', silakan lengkapi data pasien untuk layanan Capten Care melalui tautan berikut (berlaku sampai ' + U.waktu(r.berlaku_sampai) + '):\n' + url; var m = UI.modal({ judul: 'Tautan siap dikirim', ikon: 'circle-check', ikonKelas: 'ok', sempit: true, isi: '<div class="panel-lembut mono" style="word-break:break-all">' + e(url) + '</div><p class="kecil redup mt-8">Berlaku sampai ' + U.waktu(r.berlaku_sampai) + ' · sekali pakai.</p>', kaki: '<button type="button" class="btn" data-salin>' + ic('copy') + 'Salin</button><a class="btn primer" target="_blank" rel="noopener" href="' + U.wa(r.no_wa, pesan) + '">' + ic('message-circle') + 'Kirim via WhatsApp</a>' }); m.on('click', '[data-salin]', function () { U.salin(url); }); R.muatUlang(); } });
   }
+  A.F.buatTautan = buatTautan;   // v2.2.2: dipakai juga tombol "Form publik" di Pipeline CS
   function detailPasien(id) {
     var m = UI.laci({ judul: 'Memuat…', ikon: 'contact-round', lebar: true, isi: '<div style="padding:40px;display:grid;place-items:center">' + A.htmlPemuat('Memuat data pasien') + '</div>' });
     Q('pasien.detail', { id: id }).then(function (p) {
